@@ -1534,7 +1534,6 @@ function openBook(id) {
   const turn = d => {
     const to = k + d;
     if (busy || to < 0 || to > kmax) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { k = to; draw(); return; }
     const leaf = document.createElement('div');
     if (spread && d > 0) { leaf.className = 'leaf fwd'; leaf.innerHTML = `<div class="f">${page(2 * k)}</div><div class="b">${page(2 * k + 1)}</div>`; bk.querySelector('.side.r').innerHTML = 2 * k + 2 < n ? page(2 * k + 2) : ''; }
     else if (spread) { leaf.className = 'leaf back'; leaf.innerHTML = `<div class="f">${page(2 * k - 1)}</div><div class="b">${page(2 * k - 2)}</div>`; bk.querySelector('.side.l').innerHTML = k - 1 > 0 ? page(2 * k - 3) : ''; }
