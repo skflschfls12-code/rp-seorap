@@ -471,7 +471,8 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .apick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
 .apick .link-chip[aria-pressed="true"] { background: var(--pink); border-color: var(--pink-d); }
 /* Album: Instagram-style profile, highlights and 3-column grid */
-.ig { display: flex; flex-direction: column; padding: 30px 4px 8px; max-width: 900px; margin: 0 auto; width: 100%; }
+.igwin .wbody { padding: 0 clamp(8px, 2vw, 18px) 18px; }
+.ig { display: flex; flex-direction: column; padding: 22px 4px 8px; max-width: 900px; margin: 0 auto; width: 100%; }
 .ig-back { align-self: flex-start; border: 0; background: none; padding: 0; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 .ig-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(18px, 5vw, 56px); align-items: center; max-width: 700px; margin: 0 auto; width: 100%; }
 .ig-ava { width: clamp(86px, 17vw, 150px); aspect-ratio: 1; border-radius: 50%; padding: 4px; background: conic-gradient(from 200deg, var(--pink-d), #E8B4C8, #B9A6E0, var(--pink-d)); }
@@ -1801,11 +1802,11 @@ function igGrid(x, key) {
 // opts.circles: [[value, label, innerHtml]] with opts.attr; the character page uses albums, the world page uses characters
 function instaAlbum(x, key, opts) {
   const tab = sheet.igTab || 'grid';
-  return `<div class="ig">${opts.back ? '<button class="ig-back" data-page="1">← 프로필로</button>' : ''}${igHead(x, key)}
+  return `<div class="win c-pink igwin">${winbar(`ALBUM · ${esc(headOf(x, key).name || x.name || '')}`)}<div class="wbody"><div class="ig">${igHead(x, key)}
     ${opts.circles.length > 1 ? `<div class="ig-hl">${opts.circles.map(([v, l, inner]) => igCircle(opts.attr, v, l, inner, v === opts.cur)).join('')}</div>` : ''}
     <div class="ig-tabs" role="tablist"><button role="tab" data-igtab="grid" aria-selected="${tab === 'grid'}">▦ 게시물</button><button role="tab" data-igtab="fav" aria-selected="${tab === 'fav'}">♡ 좋아요</button><button role="tab" data-igtab="tagged" aria-selected="${tab === 'tagged'}">👤 태그됨</button></div>
     ${igGrid(x, key)}
-    ${canWrite && !isCastAlbum() && key !== '*' && (key ? photosOf(x, key) : x.album || []).length && !ordering(key) ? `<div class="ap-tools"><button class="btn sm ghost" data-act="${key ? 'album-edit' : 'edit'}">여러 장 한꺼번에 정리</button></div>` : ''}</div>`;
+    ${canWrite && !isCastAlbum() && key !== '*' && (key ? photosOf(x, key) : x.album || []).length && !ordering(key) ? `<div class="ap-tools"><button class="btn sm ghost" data-act="${key ? 'album-edit' : 'edit'}">여러 장 한꺼번에 정리</button></div>` : ''}</div></div></div>`;
 }
 function charAlbumCircles(x) {
   const all = albumEntries(x, '*'), own = albumEntries(x, '');
