@@ -246,7 +246,7 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .bkstage { display: flex; align-items: center; gap: clamp(4px, 1.5vw, 16px); }
 .bknav { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .9); color: #4D3F47; font-size: 24px; line-height: 1; padding: 0; }
 .bknav:disabled { opacity: .25; }
-.bk { --ph: min(80dvh, calc((100vw - 150px) * 2 / 3)); position: relative; height: var(--ph); width: calc(var(--ph) * 1.5); display: flex; perspective: 2600px; transition: transform .5s; }
+.bk { --ph: min(80dvh, calc((100vw - 150px) * 2 / 3)); position: relative; height: var(--ph); width: calc(var(--ph) * 1.5); display: flex; perspective: 1500px; perspective-origin: 50% 50%; transition: transform .5s; }
 .bk.closed { transform: translateX(-25%); }
 .bk.single { --ph: min(72dvh, calc((100vw - 32px) * 4 / 3)); width: calc(var(--ph) * .75); }
 .side { position: relative; width: 50%; height: 100%; }
@@ -276,12 +276,12 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .bpg.cov .mag { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
 .leaf { position: absolute; top: 0; height: 100%; width: 50%; z-index: 5; transform-style: preserve-3d; }
 .bk.single .leaf { width: 100%; left: 0; }
-.leaf > div { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.leaf > div { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 14px 40px rgba(0, 0, 0, .35); }
 .leaf > .b { transform: rotateY(180deg); }
 .leaf > div::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; animation: bk-shade 1.1s ease-in-out forwards; }
-.leaf > .f::before { background: linear-gradient(90deg, rgba(0, 0, 0, .45), rgba(0, 0, 0, .05) 60%, rgba(255, 255, 255, .25)); }
-.leaf > .b::before { background: linear-gradient(270deg, rgba(0, 0, 0, .45), rgba(0, 0, 0, .05) 60%, rgba(255, 255, 255, .25)); }
-.leaf.back > .f::before, .leaf.unturn > .f::before { background: linear-gradient(270deg, rgba(0, 0, 0, .45), rgba(0, 0, 0, .05) 60%, rgba(255, 255, 255, .25)); }
+.leaf > .f::before { background: linear-gradient(90deg, rgba(0, 0, 0, .38), rgba(0, 0, 0, .06) 35%, rgba(255, 255, 255, .28) 80%, rgba(255, 255, 255, .5)); }
+.leaf > .b::before { background: linear-gradient(270deg, rgba(0, 0, 0, .38), rgba(0, 0, 0, .06) 35%, rgba(255, 255, 255, .28) 80%, rgba(255, 255, 255, .5)); }
+.leaf.back > .f::before, .leaf.unturn > .f::before { background: linear-gradient(270deg, rgba(0, 0, 0, .38), rgba(0, 0, 0, .06) 35%, rgba(255, 255, 255, .28) 80%, rgba(255, 255, 255, .5)); }
 @keyframes bk-shade { 0% { opacity: 0; } 45% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }
 .leaf.fwd { left: 50%; transform-origin: left center; animation: bk-fwd 1.1s cubic-bezier(.45, .05, .2, 1) forwards; }
 .leaf.back { left: 0; transform-origin: right center; animation: bk-back 1.1s cubic-bezier(.45, .05, .2, 1) forwards; }
