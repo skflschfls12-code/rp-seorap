@@ -218,6 +218,56 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 
 .coverbox { aspect-ratio: 16 / 9; width: 100%; border: 1.5px solid var(--ink); border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: var(--blue); }
 .coverbox img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.advhead { text-align: center; }
+.advhead small { font-family: "Cormorant Garamond", serif; letter-spacing: .4em; font-size: 12px; color: var(--muted); }
+.advhead h2 { margin: 4px 0 0; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: clamp(34px, 6vw, 52px); color: var(--pink-d); line-height: 1; }
+.advhead p { margin: 8px 0 0; font-family: "Diphylleia", var(--f-display); font-size: 15px; color: var(--muted); }
+.advcal { max-width: 860px; margin: 18px auto 6px; width: 100%; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: clamp(70px, 11vw, 104px); grid-auto-flow: dense; gap: clamp(8px, 1.6vw, 14px); }
+.adoor { position: relative; perspective: 900px; cursor: pointer; }
+.adoor.w2 { grid-column: span 2; } .adoor.h2 { grid-row: span 2; }
+.adoor .ain { position: absolute; inset: 0; border-radius: 10px; overflow: hidden; background: #EFE4E8; }
+.adoor .ain img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.adoor .aempty { position: absolute; inset: 0; display: grid; place-items: center; color: #D9A6B8; font-size: 22px; }
+.adoor .acap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 8px; background: linear-gradient(transparent, rgba(0, 0, 0, .42)); color: #fff; font-size: 12px; display: flex; flex-direction: column; }
+.adoor .acap b { font-family: "Diphylleia", var(--f-display); font-weight: 400; font-size: 14px; }
+.adoor .acap span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adoor .aleaf { position: absolute; inset: 0; z-index: 2; border-radius: 10px; background: #FFFDFB; border: 1px solid #EADBE1; box-shadow: 0 6px 16px rgba(140, 100, 115, .12); transform-origin: left center; transition: transform .9s cubic-bezier(.3, .1, .2, 1), box-shadow .9s; display: flex; flex-direction: column; align-items: center; justify-content: center; backface-visibility: hidden; }
+.adoor .aleaf::before { content: ""; position: absolute; inset: 6px; border: 1px dashed #EADBE1; border-radius: 6px; pointer-events: none; }
+.adoor:nth-child(3n) .aleaf { background: #FFF8F4; } .adoor:nth-child(4n) .aleaf { background: #FBF7FF; } .adoor:nth-child(5n) .aleaf { background: #F7FBF9; }
+.adoor .an { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: clamp(24px, 4.4vw, 38px); line-height: 1; color: var(--pink-d); }
+.adoor.w2 .an, .adoor.h2 .an { font-size: clamp(30px, 5.4vw, 48px); }
+.adoor.xmas .an { font-size: clamp(44px, 8vw, 70px); }
+.adoor .am { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 10px; letter-spacing: .3em; color: var(--muted); margin-top: 4px; }
+.adoor.xmas .am::after { content: " · XMAS"; }
+.adoor.xmas .aleaf { background: linear-gradient(160deg, #FFF6F9, #FFFDFB); }
+.adoor .ak { position: absolute; right: 10px; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--pink-d); opacity: .6; }
+.adoor.open .aleaf { transform: rotateY(-108deg); box-shadow: -8px 6px 18px rgba(0, 0, 0, .15); }
+.adoor.open { cursor: zoom-in; }
+.adoor.locked { cursor: default; }
+.adoor.locked .aleaf { background: #F7F1F3 !important; box-shadow: none; }
+.adoor.locked .an { color: var(--muted); opacity: .7; } .adoor.locked .ak { opacity: .2; }
+.adoor.today .aleaf { box-shadow: 0 0 0 2px var(--pink-d), 0 8px 20px rgba(217, 138, 165, .3); }
+.adoor.today .am::before { content: "TODAY · "; }
+.adoor.shake .aleaf { animation: adv-shake .4s; }
+@keyframes adv-shake { 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@media (max-width: 600px) { .advcal { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 82px; } .adoor[data-adv$=":6"] { grid-row: span 3; } }
+.advcard .ay { font-family: "Cormorant Garamond", serif; letter-spacing: .3em; font-size: 11px; color: var(--muted); }
+.advcard h3 { margin: 2px 0; }
+.advcard .desc { margin: 0 0 8px; color: var(--muted); font-size: 13.5px; }
+.amini { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin: 6px 0 10px; }
+.amini i { font-style: normal; aspect-ratio: 1; border-radius: 6px; display: grid; place-items: center; font-family: "Cormorant Garamond", serif; font-size: 12px; background: #F5EEF1; color: var(--muted); }
+.amini i.ok { background: #FFFDFB; box-shadow: inset 0 0 0 1px #EADBE1; color: var(--pink-d); }
+.amini i.on { background: var(--pink); color: var(--pink-d); font-weight: 600; }
+.dayedit { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.dr { display: grid; grid-template-columns: 30px 40px minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; align-items: center; }
+.dr .dn { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 20px; color: var(--pink-d); text-align: center; }
+.dr .dth { position: relative; width: 40px; height: 48px; }
+.dr .dth img { width: 40px; height: 48px; object-fit: cover; border-radius: 6px; border: 1.2px solid var(--ink); display: block; }
+.dr .dth label { width: 40px; height: 48px; border: 1.5px dashed var(--ink); border-radius: 6px; display: grid; place-items: center; cursor: pointer; background: var(--checker); }
+.dr .dth input { display: none; }
+.dr .dth .rx { position: absolute; top: -5px; right: -6px; width: 18px; height: 18px; padding: 0; border: 1.2px solid var(--ink); border-radius: 50%; background: #fff; font-size: 9px; line-height: 1; }
+.dr select, .dr input[type=text] { width: 100%; padding: 7px 8px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--win); font: inherit; font-size: 13px; }
+@media (max-width: 600px) { .dr { grid-template-columns: 26px 40px minmax(0, 1fr); } .dr input[type=text] { grid-column: 3; } }
 .magrack { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); align-items: start; }
 .magrack > .shootcard { min-height: 0; }
 .magcard { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; border-radius: 4px; box-shadow: 0 2px 0 #fff, 0 12px 24px rgba(90, 60, 75, .25); transition: transform .2s; }
@@ -932,6 +982,7 @@ const TYPES = {
   scenes:     { label: '명장면', en: 'BEST SCENES', sub: '마음에 든 채팅 조각', add: '장면 저장', color: 'mint', file: 'CHAT.log' },
   worlds:     { label: '세계관', en: 'WORLDS', sub: '설정과 이미지', add: '세계관 만들기', color: 'blue', file: 'WORLD' },
   prompts:    { label: '프롬프트', en: 'PROMPTS', sub: '자주 쓰는 문구', add: '프롬프트 추가', color: 'yellow', file: 'MEMO.txt' },
+  advents:    { label: '캘린더', en: 'ADVENT CALENDAR', sub: '하루에 하나씩 열기', add: '캘린더 만들기', color: 'pink', file: 'ADVENT' },
   shoots:     { label: '화보', en: 'PHOTO SHOOT', sub: '같은 테마로 모아보기', add: '화보 만들기', color: 'pink', file: 'SHOOT' },
   awards:     { label: '명예의 전당', en: 'HALL OF FAME', sub: '내가 매기는 순위', add: '상 만들기', color: 'yellow', file: 'AWARD' },
 };
@@ -940,6 +991,7 @@ const GLYPH = {
   characters: '<path d="M16 21.5s-5-3-5-6.2c0-1.8 1.4-3 2.9-3 1 0 1.7.5 2.1 1.2.4-.7 1.1-1.2 2.1-1.2 1.5 0 2.9 1.2 2.9 3 0 3.2-5 6.2-5 6.2z" fill="var(--pink-d)"/>',
   scenes: '<path d="M10 12h12a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 22 20h-7l-3 2.5V20h-2a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 10 12z" fill="#fff" stroke="var(--ink)" stroke-width="1.2"/><circle cx="13" cy="16" r="1" fill="var(--mint-d)"/><circle cx="16" cy="16" r="1" fill="var(--mint-d)"/><circle cx="19" cy="16" r="1" fill="var(--mint-d)"/>',
   worlds: '<path d="M16 10.5l1.7 3.6 3.9.5-2.9 2.7.8 3.9-3.5-1.9-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z" fill="var(--blue-d)"/>',
+  advents: '<rect x="10" y="11" width="12" height="11" rx="1.5" fill="#fff" stroke="var(--ink)" stroke-width="1.1"/><path d="M10 14.5h12M13 9.6v2.6M19 9.6v2.6" stroke="var(--ink)" stroke-width="1.1" stroke-linecap="round"/><path d="M16 16.2l.8 1.6 1.7.2-1.3 1.1.4 1.7-1.6-.9-1.6.9.4-1.7-1.3-1.1 1.7-.2z" fill="var(--pink-d)"/>',
   shoots: '<rect x="10" y="12.5" width="12" height="9" rx="1.6" fill="#fff" stroke="var(--ink)" stroke-width="1.1"/><path d="M13.5 12.5l1-1.6h3l1 1.6" fill="#fff" stroke="var(--ink)" stroke-width="1.1" stroke-linejoin="round"/><circle cx="16" cy="17" r="2.4" fill="var(--pink-d)"/>',
   awards: '<path d="M12 11h8v3.2a4 4 0 0 1-8 0z" fill="#F7D774" stroke="var(--ink)" stroke-width="1.1"/><path d="M12 12.2h-1.6a1.6 1.6 0 0 0 1.8 2.6M20 12.2h1.6a1.6 1.6 0 0 1-1.8 2.6" fill="none" stroke="var(--ink)" stroke-width="1"/><path d="M16 18.2v1.8M13.6 21.4h4.8" stroke="var(--ink)" stroke-width="1.2" stroke-linecap="round"/>',
   prompts: '<path d="M10.5 16c0-2 2.3-2.4 3.6-.9L16 17l1.9-1.9c1.3-1.5 3.6-1.1 3.6.9s-2.3 2.4-3.6.9L16 15l-1.9 1.9c-1.3 1.5-3.6 1.1-3.6-.9z" fill="var(--yellow-d)"/><circle cx="16" cy="16" r="1.4" fill="var(--yellow-d)"/>',
@@ -959,8 +1011,8 @@ const ICO = {
 const winbar = (title, extra = '') => `<div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span class="wt">${title}</span>${extra}<span class="wbtns" aria-hidden="true"><span>♡</span><span>✕</span></span></div>`;
 
 const PROMPT_CATS = ['시스템 프롬프트', '첫 메시지', '페르소나', 'OOC · 지시문', '이미지 생성', '기타'];
-const S = { characters: [], scenes: [], worlds: [], prompts: [], shoots: [], awards: [] };
-const loaded = { characters: false, scenes: false, worlds: false, prompts: false, shoots: false, awards: false };
+const S = { characters: [], scenes: [], worlds: [], prompts: [], advents: [], shoots: [], awards: [] };
+const loaded = { characters: false, scenes: false, worlds: false, prompts: false, advents: false, shoots: false, awards: false };
 let db = null, assets = null, user = null, canWrite = true, status = 'connecting';
 let view = 'characters', query = '', filter = { tag: null, sub: 'all' };
 let site = {}, coverEdit = null, coverDrag = null, coverArmed = null;
@@ -1079,7 +1131,7 @@ function coverOf(key) {
 }
 function assetInUse(aid) {
   return Object.values(site.covers || {}).some(c => c?.img?.id === aid) || (site.stickers || []).includes(aid) ||
-    Object.values(S).some(list => list.some(x => [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].some(r => r?.id === aid)));
+    Object.values(S).some(list => list.some(x => [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].some(r => r?.id === aid)));
 }
 async function setCover(key, val) {
   const [kind, id] = key.split(':');
@@ -1245,6 +1297,13 @@ function cardFor(type, x) {
       ${x.summary ? `<p class="desc">${esc(x.summary)}</p>` : ''}
       <div class="row"><div class="tags"><span class="lbl-box">IMG ${(x.gallery || []).length + (x.cover ? 1 : 0)}</span><span class="lbl-box">CHARA ${n}</span>${(x.cast || []).length ? `<span class="lbl-box">CAST ${x.cast.length}</span>` : ''}<span class="lbl-box">NOTE ${(x.sections || []).length}</span></div>${exPill(x)}</div></div></button>`;
   }
+  if (type === 'advents') {
+    const filled = Object.values(x.days || {}).filter(g => g?.img).length, open = (x.opened || []).length;
+    return `<button class="win card c-pink advcard" data-open="advents:${x.id}">${winbar('🎄 ADVENT')}<div class="wbody">
+      <small class="ay">${esc(String(advYear(x)))} · DECEMBER</small><h3>${star}${esc(x.title || '어드벤트 캘린더')}</h3>${x.desc ? `<p class="desc">${esc(x.desc)}</p>` : ''}
+      <div class="amini">${Array.from({ length: 25 }, (_, i) => `<i class="${(x.opened || []).includes(i + 1) ? 'on' : advOpenable(x, i + 1) ? 'ok' : ''}">${i + 1}</i>`).join('')}</div>
+      <div class="row"><div class="tags"><span class="lbl-box">${open} / 25 OPEN</span><span class="lbl-box">${filled} IMG</span></div></div></div></button>`;
+  }
   if (type === 'shoots') {
     const sh = (x.shots || []).filter(g => g.img), show = sh.slice(0, 5), rest = sh.length - show.length;
     if (magImg(x)) return `<button class="magcard" ${open} aria-label="${esc(x.title || '화보')}">${magCover(x, true)}${star ? '<span class="mstar">★</span>' : ''}<span class="mcount">${sh.length} PHOTOS</span></button>`;
@@ -1286,6 +1345,7 @@ function emptyFor(t) {
     characters: ['아직 캐릭터가 없어요', '내 페르소나나 마음에 드는 봇의 프로필을 저장해 두세요. 외모, 성격, 말투를 정리하고 한 번에 복사할 수 있어요.'],
     scenes: ['저장한 장면이 없어요', '채팅하다 좋았던 부분을 그대로 붙여넣으세요. “이름: 대사” 형식은 말풍선으로, *별표*는 지문으로 보여줘요.'],
     worlds: ['세계관을 만들어 보세요', '대표 이미지와 갤러리, 지역·세력·역사 같은 설정 항목을 자유롭게 추가할 수 있어요.'],
+    advents: ['아직 캘린더가 없어요', '12월 1일부터 크리스마스까지, 날짜마다 그림을 하나씩 넣어 두면 그날이 됐을 때 문을 열 수 있어요.'],
     shoots: ['아직 화보가 없어요', '「2026 크리스마스」처럼 테마를 하나 만들고, 같은 분위기로 뽑은 캐릭터들 이미지를 한곳에 모아 보세요.'],
     awards: ['아직 상이 없어요', '「올해의 최애」, 「미모 부문」처럼 상을 만들고 내 캐릭터와 등장인물에게 순위를 매겨 보세요.'],
     prompts: ['모아둔 프롬프트가 없어요', '시스템 프롬프트, 첫 메시지, OOC 지시문처럼 자주 쓰는 문구를 저장하고 바로 복사하세요.'],
@@ -1503,6 +1563,22 @@ function magCover(x, small) {
     ${x.coverLine ? `<span class="cl"><small>${esc(x.coverLine)}</small></span>` : ''}</div>`;
 }
 // photo book: the cover, then one photo per page; two-page spreads on wide screens, single pages on phones
+/* ---------- Advent calendar: days = { 1..25: { img, ref, msg } }, opened = [day numbers] ---------- */
+// scattered order and sizes: s 1x1, w wide, t tall, b big
+const ADV_LAY = [[7, 'b'], [1, 's'], [19, 't'], [12, 's'], [4, 'w'], [23, 's'], [15, 's'], [9, 't'], [2, 'w'], [17, 's'], [25, 'b'], [11, 's'], [5, 't'], [20, 's'], [14, 'w'], [8, 's'], [22, 's'], [3, 's'], [16, 't'], [10, 'w'], [24, 's'], [6, 's'], [18, 'w'], [13, 't'], [21, 'w']];
+const ADV_CLS = { s: '', w: 'w2', t: 'h2', b: 'w2 h2' };
+const advYear = x => +String(x.year || '').trim() || new Date().getFullYear();
+// a door opens from midnight (this device's time) on that December day
+const advOpenable = (x, n) => new Date() >= new Date(advYear(x), 11, n);
+const advToday = x => { const t = new Date(); return t.getFullYear() === advYear(x) && t.getMonth() === 11 ? t.getDate() : 0; };
+function advView(x) {
+  const today = advToday(x), opened = new Set(x.opened || []);
+  return `<div class="advhead"><small>${esc(x.mag || 'SEORAP')}</small><h2>Advent Calendar</h2><p>${esc(x.title || '')}${x.desc ? ` · ${esc(x.desc)}` : ''}</p></div>
+    <div class="advcal">${ADV_LAY.map(([n, sz]) => { const g = x.days?.[n] || {}, ok = advOpenable(x, n), open = ok && opened.has(n), a = g.ref && accountOf(g.ref);
+      return `<div class="adoor ${ADV_CLS[sz]} ${n === 25 ? 'xmas' : ''} ${ok ? '' : 'locked'} ${open ? 'open' : ''} ${n === today ? 'today' : ''}" data-adv="${x.id}:${n}">
+        <div class="ain">${g.img ? `<img src="${img(g.img)}" style="${pos(g.img)}" alt="" loading="lazy">` : '<span class="aempty">♡</span>'}${a || g.msg ? `<div class="acap">${a ? `<b>${esc(a.name)}</b>` : ''}${g.msg ? `<span>${esc(g.msg)}</span>` : ''}</div>` : ''}</div>
+        <div class="aleaf"><span class="an">${n}</span><span class="am">DEC</span><span class="ak"></span></div></div>`; }).join('')}</div>`;
+}
 // whose photos the next upload in a shoot belongs to ('' = one per character, in turn)
 let shotWho = '';
 function openBook(id) {
@@ -2174,6 +2250,7 @@ function viewBody(type, x) {
       ${songsWin('worlds:' + x.id)}</div>`;
   }
   if (type === 'awards') return awardView(x);
+  if (type === 'advents') return advView(x);
   if (type === 'shoots') {
     const sh = (x.shots || []).filter(g => g.img);
     return `${magImg(x) ? `<div class="magwrap"><button class="magbtn" data-book="${x.id}" aria-label="화보집 넘겨보기">${magCover(x)}</button><button class="btn primary" data-book="${x.id}">📖 화보집 넘겨보기</button></div>` : ''}<div class="awardhead"><span class="lbl-box fill">📷 PHOTO SHOOT</span><h2>${x.fav ? '<span class="star">★</span>' : ''}${esc(x.title || '이름 없는 화보')}</h2>${x.desc ? `<p class="prose">${esc(x.desc)}</p>` : ''}</div>
@@ -2236,6 +2313,11 @@ const FIELDS = {
     { k: 'tags', t: 'tags', l: '태그' },
   ],
 };
+FIELDS.advents = [
+  { row: [{ k: 'title', t: 'text', l: '캘린더 이름', req: 1, ph: '예: 2026 어드벤트 캘린더' }, { k: 'year', t: 'text', l: '연도', ph: '2026' }] },
+  { k: 'desc', t: 'text', l: '한마디', ph: '예: 크리스마스까지 하루에 하나씩' },
+  { k: 'days', t: 'days', l: '날짜별 그림' },
+];
 FIELDS.shoots = [
   { k: 'cover', t: 'image', l: '잡지 표지 사진 (세로 사진 · 비워두면 첫 번째 사진)' },
   { row: [{ k: 'mag', t: 'text', l: '잡지 이름', ph: 'SEORAP' }, { k: 'issue', t: 'text', l: '호수 · 날짜', ph: '예: DECEMBER 2026 · VOL.12' }] },
@@ -2260,6 +2342,7 @@ const DEFAULTS = {
   worlds: () => ({ sections: [{ title: '지역', body: '' }, { title: '세력', body: '' }, { title: '역사', body: '' }], gallery: [], tags: [] }),
   prompts: () => ({ category: PROMPT_CATS[0], tags: [] }),
   shoots: () => ({ shots: [], tags: [] }),
+  advents: () => ({ year: String(new Date().getFullYear()), days: {}, opened: [] }),
 };
 function fieldHtml(f, d) {
   if (f.row) return `<div class="row2">${f.row.map(g => fieldHtml(g, d)).join('')}</div>`;
@@ -2325,6 +2408,15 @@ function fieldHtml(f, d) {
         ${assets ? `<label class="btn sm filebtn">${v ? '바꾸기' : '이미지 올리기'}<input type="file" accept="image/*" id="${id}" data-img="${f.k}"></label>${v && !f.noPos ? `<button type="button" class="btn sm" data-imgpos="${f.k}" data-tabs="${f.k === 'cover' ? (sheet.type === 'prompts' ? 'pcover' : sheet.type === 'shoots' ? 'mag' : 'wcover') : sheet.castEdit ? 'cast' : 'avatar'}">위치 조정</button>` : ''}${v ? `<button type="button" class="btn sm ghost" data-unimg="${f.k}">지우기</button>` : ''}` : '<span class="hint">이미지는 이 페이지의 편집 권한이 있을 때만 올릴 수 있어요.</span>'}</div></div>`;
     case 'gallery': return `<div class="fld"><span class="lbl">${f.l}</span>${f.hint ? hint : ''}<div class="gal-edit">${(v || []).map((g, i) => `<div class="it"><div class="th"><img src="${imgS(g)}" style="${posT(g)}" alt="">${g.more?.length ? `<span class="nmore">+${g.more.length}</span>` : ''}<button type="button" data-ungal="${f.k}:${i}" aria-label="이미지 빼기">✕</button><button type="button" class="posb" data-galpos="${f.k}:${i}" data-tabs="${f.k === 'gallery' ? 'gallery' : 'album'}" aria-label="위치 조정">✥</button></div><input type="text" id="gcap_${f.k}_${i}" data-gcap="${f.k}:${i}" value="${esc(g.caption || '')}" placeholder="설명"></div>`).join('')}</div>
         ${assets ? `<div><label class="btn sm filebtn">＋ 이미지 추가 (여러 장 가능)<input type="file" accept="image/*" multiple id="${id}" data-gal="${f.k}"></label></div>` : ''}</div>`;
+    case 'days': {
+      const acc = accounts(), dv = v || {};
+      return `<div class="fld"><span class="lbl">${f.l}</span><span class="hint">날짜마다 그림·캐릭터·한마디를 넣어요. 여러 장을 한 번에 올리면 비어 있는 날짜에 1일부터 차례로 들어가요.</span>
+        ${assets ? `<label class="btn sm filebtn">＋ 그림 여러 장 올리기<input type="file" accept="image/*" multiple data-dayup="all"></label>` : ''}
+        <div class="dayedit">${Array.from({ length: 25 }, (_, i) => { const n = i + 1, g = dv[n] || {};
+          return `<div class="dr"><span class="dn">${n}</span><span class="dth">${g.img ? `<img src="${imgS(g.img)}" style="${posC(g.img)}" alt=""><button type="button" class="rx" data-unday="${n}" aria-label="그림 빼기">✕</button>` : assets ? `<label title="그림 올리기">📷<input type="file" accept="image/*" data-dayup="${n}"></label>` : ''}</span>
+            <select data-dayk="${n}:ref" aria-label="${n}일 캐릭터"><option value="">캐릭터 없음</option>${acc.map(a => `<option value="${a.ref}" ${a.ref === g.ref ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select>
+            <input type="text" data-dayk="${n}:msg" value="${esc(g.msg || '')}" placeholder="한마디 (선택)"></div>`; }).join('')}</div></div>`;
+    }
     case 'shots': {
       const acc = accounts();
       return `<div class="fld"><span class="lbl">${f.l}</span><span class="hint">한 캐릭터 사진을 여러 장 올릴 땐, 아래에서 그 캐릭터를 먼저 고르고 올리면 전부 그 캐릭터로 들어가요.</span>
@@ -2564,7 +2656,7 @@ async function save() {
   }
 }
 function assetIdsOf(x) {
-  return [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].filter(Boolean).map(a => a.id);
+  return [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].filter(Boolean).map(a => a.id);
 }
 async function remove() {
   const { type, id } = sheet, x = byId(type, id);
@@ -2760,7 +2852,7 @@ document.addEventListener('click', async e => {
     else if (bgm && n) { const src = bgm.src, i = (bgm.i + (op === 'next' ? 1 : -1) + n) % n; bgm = null; playSong(src, i); }
     return;
   }
-  const t = e.target.closest('button, [data-open], [data-scrim]');
+  const t = e.target.closest('button, [data-open], [data-scrim], [data-adv]');
   if (!t) return;
   if (t.dataset.igpost !== undefined) { const [w, id] = t.dataset.igpost.split(':'); openPost(w, id, t.dataset.igref); return; }
   if (t.dataset.mention) { openAccount(t.dataset.mention); return; }
@@ -2845,6 +2937,18 @@ document.addEventListener('click', async e => {
       });
     }
   }
+  if (t.dataset.adv) {
+    const [id, ns] = t.dataset.adv.split(':'), n = +ns, x = byId('advents', id), g = x?.days?.[n] || {};
+    if (!x) return;
+    if (!advOpenable(x, n)) { t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); toast(`12월 ${n}일에 열 수 있어요`); return; }
+    if (t.classList.contains('open')) {
+      if (g.img) { const a = g.ref && accountOf(g.ref); openLightbox([{ src: img(g.img), cap: [`12월 ${n}일`, a?.name, g.msg].filter(Boolean).join(' · ') }], 0); }
+      return;
+    }
+    t.classList.add('open');
+    if (canWrite) { try { await db.collection('advents').doc(id).update({ opened: [...new Set([...(x.opened || []), n])], updatedAt: Date.now() }); } catch (er) { toast(errMsg(er)); } }
+    return;
+  }
   if (t.dataset.book) { openBook(t.dataset.book); return; }
   if (t.dataset.copymemo) { copy(byId('shoots', t.dataset.copymemo)?.memo || '', '메모를 복사했어요'); return; }
   if (t.dataset.copyip) { const [cid, i] = t.dataset.copyip.split(':'); copy(byId('characters', cid)?.iprompts?.[+i]?.body || '', '프롬프트를 복사했어요'); return; }
@@ -2869,6 +2973,7 @@ document.addEventListener('click', async e => {
     if (t.dataset.unwimg) { const k = t.dataset.unwimg, r = d.worldImgs?.[k]; if (r?.id) sheet.removed.push(r.id); d.worldImgs = { ...(d.worldImgs || {}) }; delete d.worldImgs[k]; rerenderEdit(); return; }
     if (t.dataset.wimgpos) { const k = t.dataset.wimgpos; openPosTool(d.worldImgs[k], 'cast', p => { d.worldImgs = { ...d.worldImgs, [k]: { ...d.worldImgs[k], ...p } }; rerenderEdit(); toast('맨 위 저장을 누르면 적용돼요'); }); return; }
     if (t.dataset.secmv) { const [i, dd] = t.dataset.secmv.split(':').map(Number), j = i + dd; if (j >= 0 && j < d.sections.length) { [d.sections[i], d.sections[j]] = [d.sections[j], d.sections[i]]; rerenderEdit(); } return; }
+    if (t.dataset.unday) { const n = t.dataset.unday, g = d.days?.[n]; if (g?.img?.id) sheet.removed.push(g.img.id); d.days = { ...(d.days || {}), [n]: { ...g, img: null } }; rerenderEdit(); return; }
     if (t.dataset.addip) { (d.iprompts = d.iprompts || []).push({ title: '', body: '' }); rerenderEdit(); document.getElementById('ip_t_' + (d.iprompts.length - 1))?.focus(); return; }
     if (t.dataset.unip) { d.iprompts.splice(+t.dataset.unip, 1); rerenderEdit(); return; }
     if (t.dataset.addsong) { (d.songs = d.songs || []).push({ id: newId(8), title: '', artist: '', link: '' }); rerenderEdit(); document.getElementById('song_t_' + (d.songs.length - 1))?.focus(); return; }
@@ -2937,6 +3042,7 @@ document.addEventListener('input', e => {
   else if (el.dataset.rankk) { const [i, f] = el.dataset.rankk.split(':'); d.ranks[+i][f] = el.value; }
   else if (el.dataset.shotk) { const [i, f] = el.dataset.shotk.split(':'); d.shots[+i][f] = el.value; }
   else if (el.dataset.orgw) { d.orgs = { ...(d.orgs || {}), [el.dataset.orgw]: el.value }; }
+  else if (el.dataset.dayk) { const [n, f] = el.dataset.dayk.split(':'); d.days = { ...(d.days || {}), [n]: { ...(d.days?.[n] || {}), [f]: el.value } }; }
   else if (el.dataset.ipk) { const [i, f] = el.dataset.ipk.split(':'); d.iprompts[+i][f] = el.value; }
   else if (el.dataset.songk) { const [i, f] = el.dataset.songk.split(':'); d.songs[+i][f] = el.value; }
   else if (el.dataset.crelk) { const [i, f] = el.dataset.crelk.split(':'); d.rels[+i][f] = el.value; }
@@ -2949,6 +3055,7 @@ document.addEventListener('change', async e => {
   if (sheet?.mode === 'edit' && el.tagName === 'SELECT' && el.dataset.k) { sheet.draft[el.dataset.k] = el.value; if (sheet.castEdit && el.dataset.k === 'role') rerenderEdit(); }
   if (sheet?.mode === 'edit' && el.tagName === 'SELECT' && el.dataset.crelk) { const [i, f] = el.dataset.crelk.split(':'); sheet.draft.rels[+i][f] = el.value; }
   if (el.id === 'shot_who') shotWho = el.value;
+  if (sheet?.mode === 'edit' && el.tagName === 'SELECT' && el.dataset.dayk) { const [n, f] = el.dataset.dayk.split(':'); const d = sheet.draft; d.days = { ...(d.days || {}), [n]: { ...(d.days?.[n] || {}), [f]: el.value } }; }
   if (sheet?.mode === 'edit' && el.tagName === 'SELECT' && el.dataset.shotk) { const [i, f] = el.dataset.shotk.split(':'); sheet.draft.shots[+i][f] = el.value; }
   if (sheet?.mode === 'edit' && el.tagName === 'SELECT' && el.dataset.rankk) { const [i, f] = el.dataset.rankk.split(':'); sheet.draft.ranks[+i][f] = el.value; }
   if (sheet?.mode === 'edit' && el.tagName === 'SELECT' && el.dataset.relk) { const [i, f] = el.dataset.relk.split(':'); sheet.draft.rels[+i][f] = el.value; }
@@ -3003,6 +3110,14 @@ document.addEventListener('change', async e => {
       const [r] = await uploadFiles(files.slice(0, 1)), d = sheet.draft, old = d.worldImgs?.[k];
       if (old?.id) sheet.removed.push(old.id);
       d.worldImgs = { ...(d.worldImgs || {}), [k]: r };
+    });
+  } else if (el.dataset.dayup) {
+    const one = el.dataset.dayup;
+    await withBusy(`그림 ${files.length}장 올리는 중…`, async () => {
+      const rs = await uploadFiles(one === 'all' ? files : files.slice(0, 1)), d = sheet.draft, days = { ...(d.days || {}) };
+      if (one !== 'all') { if (days[one]?.img?.id) sheet.removed.push(days[one].img.id); days[one] = { ...(days[one] || {}), img: rs[0] }; }
+      else { let n = 1; for (const r of rs) { while (n <= 25 && days[n]?.img) n++; if (n > 25) break; days[n] = { ...(days[n] || {}), img: r }; n++; } }
+      d.days = days;
     });
   } else if (el.dataset.shotup) {
     await withBusy(`사진 ${files.length}장 올리는 중…`, async () => {
