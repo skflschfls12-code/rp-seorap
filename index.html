@@ -1171,7 +1171,7 @@ function coverOf(key) {
 }
 function assetInUse(aid) {
   return Object.values(site.covers || {}).some(c => c?.img?.id === aid) || (site.stickers || []).includes(aid) ||
-    Object.values(S).some(list => list.some(x => [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].some(r => r?.id === aid)));
+    Object.values(S).some(list => list.some(x => [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, x.calImg, ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].some(r => r?.id === aid)));
 }
 async function setCover(key, val) {
   const [kind, id] = key.split(':');
@@ -1614,7 +1614,7 @@ function monthItems(y, mo) {
   for (const c of S.characters) { const md = parseMD(c.birthday); if (md && md[0] === mo + 1) out.push({ day: md[1], kind: 'bday', name: c.name, open: `data-open="characters:${c.id}"`, av: c.avatar, pic: c.bdayImg || c.avatar }); }
   for (const w of S.worlds) for (const m of w.cast || []) { if (isNpc(m)) continue; const md = parseMD(m.birthday); if (md && md[0] === mo + 1) out.push({ day: md[1], kind: 'bday', name: m.name, open: `data-castopen="${w.id}:${m.id}"`, av: m.avatar, pic: m.bdayImg || m.avatar }); }
   for (const e of S.events) { if (+e.month !== mo + 1) continue; const ey = String(e.year || '').trim(); if (ey && +ey !== y) continue;
-    const a = e.ref && accountOf(e.ref); out.push({ day: +e.day, kind: e.kind || '기념일', name: e.title || '', open: `data-open="events:${e.id}"`, av: a?.avatar, sub: ey ? '' : (a ? a.name : '') }); }
+    const a = e.ref && accountOf(e.ref); out.push({ day: +e.day, kind: e.kind || '기념일', name: e.title || '', open: `data-open="events:${e.id}"`, av: a?.avatar, pic: e.calImg, sub: ey ? '' : (a ? a.name : '') }); }
   return out.sort((a, b) => a.day - b.day);
 }
 const EV_MARK = { bday: '🎂', '기념일': '♥', '이벤트': '✦', '기타': '·' };
@@ -1625,7 +1625,7 @@ function monthHtml() {
   const cells = [];
   for (let i = 0; i < first; i++) cells.push('<div class="mc empty"></div>');
   for (let d = 1; d <= days; d++) {
-    const its = items.filter(it => it.day === d), dow = (first + d - 1) % 7, pic = its.find(it => it.kind === 'bday' && it.pic)?.pic;
+    const its = items.filter(it => it.day === d), dow = (first + d - 1) % 7, pic = (its.find(it => it.kind !== 'bday' && it.pic) || its.find(it => it.pic))?.pic;
     cells.push(`<div class="mc ${pic ? 'pic' : ''} ${isToday(d) ? 'today' : ''} ${dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''}" ${canWrite ? `data-calday="${d}"` : ''}>${pic ? `<img class="mbg" src="${imgS(pic)}" style="${posC(pic)}" alt="" loading="lazy">` : ''}<span class="md">${d}</span>${its.map(it => `<button class="mev ${it.kind === 'bday' ? 'bd' : 'ev'}" ${it.open} title="${esc(it.name)}">${EV_MARK[it.kind] || '·'} ${esc(it.name)}</button>`).join('')}</div>`);
   }
   while (cells.length % 7) cells.push('<div class="mc empty"></div>');
@@ -2397,6 +2397,7 @@ FIELDS.events = [
   { row: [{ k: 'month', t: 'select', l: '월', opts: MONTH_OPTS }, { k: 'day', t: 'select', l: '일', opts: DAY_OPTS }, { k: 'year', t: 'text', l: '연도 (비우면 매년)', ph: '예: 2026' }] },
   { k: 'kind', t: 'select', l: '종류', opts: [['기념일', '♥ 기념일'], ['이벤트', '✦ 이벤트'], ['기타', '· 기타']] },
   { k: 'ref', t: 'select', l: '관련 캐릭터', get opts() { return [['', '없음'], ...accounts().map(a => [a.ref, a.name + (a.sub ? ' · ' + a.sub : '')])]; } },
+  { k: 'calImg', t: 'image', l: '달력 칸 사진 (넣으면 그날 칸이 이 사진으로 채워져요)' },
   { k: 'note', t: 'area', l: '메모' },
 ];
 FIELDS.advents = [
@@ -2492,7 +2493,7 @@ function fieldHtml(f, d) {
         <div style="display:flex;gap:6px;max-width:420px"><input type="text" id="f_newkind" placeholder="새 종류 만들기 (예: 오너캐, 드림주, NPC)"><button type="button" class="btn sm" data-act="addkind">＋ 추가</button></div></div>`;
     case 'chars': return `<div class="fld"><span class="lbl">${f.l}</span>${S.characters.length ? `<div class="picks">${sorted(S.characters, 'characters').map(c => `<button type="button" class="chip" data-pick="${c.id}" aria-pressed="${(v || []).includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>` : `<span class="hint">캐릭터 서랍에 캐릭터를 먼저 추가하면 연결할 수 있어요.</span>`}</div>`;
     case 'image': return `<div class="fld"><span class="lbl">${f.l}</span><div class="imgfld"><div class="prev ${f.wide ? 'wide' : ''}">${v ? `<img src="${imgS(v)}" style="${pos(v)}" alt="">` : '없음'}</div>
-        ${assets ? `<label class="btn sm filebtn">${v ? '바꾸기' : '이미지 올리기'}<input type="file" accept="image/*" id="${id}" data-img="${f.k}"></label>${v && !f.noPos ? `<button type="button" class="btn sm" data-imgpos="${f.k}" data-tabs="${f.k === 'bdayImg' ? 'bday' : f.k === 'cover' ? (sheet.type === 'prompts' ? 'pcover' : sheet.type === 'shoots' ? 'mag' : 'wcover') : sheet.castEdit ? 'cast' : 'avatar'}">위치 조정</button>` : ''}${v ? `<button type="button" class="btn sm ghost" data-unimg="${f.k}">지우기</button>` : ''}` : '<span class="hint">이미지는 이 페이지의 편집 권한이 있을 때만 올릴 수 있어요.</span>'}</div></div>`;
+        ${assets ? `<label class="btn sm filebtn">${v ? '바꾸기' : '이미지 올리기'}<input type="file" accept="image/*" id="${id}" data-img="${f.k}"></label>${v && !f.noPos ? `<button type="button" class="btn sm" data-imgpos="${f.k}" data-tabs="${f.k === 'bdayImg' || f.k === 'calImg' ? 'bday' : f.k === 'cover' ? (sheet.type === 'prompts' ? 'pcover' : sheet.type === 'shoots' ? 'mag' : 'wcover') : sheet.castEdit ? 'cast' : 'avatar'}">위치 조정</button>` : ''}${v ? `<button type="button" class="btn sm ghost" data-unimg="${f.k}">지우기</button>` : ''}` : '<span class="hint">이미지는 이 페이지의 편집 권한이 있을 때만 올릴 수 있어요.</span>'}</div></div>`;
     case 'gallery': return `<div class="fld"><span class="lbl">${f.l}</span>${f.hint ? hint : ''}<div class="gal-edit">${(v || []).map((g, i) => `<div class="it"><div class="th"><img src="${imgS(g)}" style="${posT(g)}" alt="">${g.more?.length ? `<span class="nmore">+${g.more.length}</span>` : ''}<button type="button" data-ungal="${f.k}:${i}" aria-label="이미지 빼기">✕</button><button type="button" class="posb" data-galpos="${f.k}:${i}" data-tabs="${f.k === 'gallery' ? 'gallery' : 'album'}" aria-label="위치 조정">✥</button></div><input type="text" id="gcap_${f.k}_${i}" data-gcap="${f.k}:${i}" value="${esc(g.caption || '')}" placeholder="설명"></div>`).join('')}</div>
         ${assets ? `<div><label class="btn sm filebtn">＋ 이미지 추가 (여러 장 가능)<input type="file" accept="image/*" multiple id="${id}" data-gal="${f.k}"></label></div>` : ''}</div>`;
     case 'days': {
@@ -2525,7 +2526,7 @@ const CAST_FIELDS = [
   { row: [{ k: 'name', t: 'text', l: '이름', req: 1 }, { k: 'role', t: 'select', l: '구분', opts: [['main', '메인 캐릭터'], ['npc', 'NPC']] }] },
   { row: [{ k: 'birthday', t: 'text', l: '생일', ph: '예: 3월 14일' }, { k: 'gender', t: 'text', l: '성별', ph: '예: 여성, 남성, 비공개' }] },
   { k: 'tagline', t: 'text', l: '한 줄 소개', ph: '예: 등대를 지키는 무뚝뚝한 청년' },
-  { k: 'bdayImg', t: 'image', l: '생일 달력 사진 (비워두면 사진)' },
+  { k: 'bdayImg', t: 'image', l: '생일 달력 사진 (비워두면 프로필 사진)' },
   { k: 'appearance', t: 'area', l: '외모' },
   { k: 'personality', t: 'area', l: '성격' },
   { k: 'speech', t: 'area', l: '말투 · 대사 예시' },
@@ -2744,7 +2745,7 @@ async function save() {
   }
 }
 function assetIdsOf(x) {
-  return [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].filter(Boolean).map(a => a.id);
+  return [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, x.calImg, ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].filter(Boolean).map(a => a.id);
 }
 async function remove() {
   const { type, id } = sheet, x = byId(type, id);
