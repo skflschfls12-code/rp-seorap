@@ -228,6 +228,16 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .mc { min-height: clamp(64px, 10vw, 104px); padding: 4px; border-right: 1px solid var(--line, #E6D3DA); border-bottom: 1px solid var(--line, #E6D3DA); display: flex; flex-direction: column; gap: 3px; min-width: 0; background: var(--win); }
 .mc[data-calday] { cursor: pointer; } .mc[data-calday]:hover { background: #FBFDFC; }
 .mc.empty { background: var(--checker); }
+.mc { position: relative; overflow: hidden; }
+.mc.pic { aspect-ratio: auto; }
+.mc .mbg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.mc.pic::after { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(rgba(0, 0, 0, .25), transparent 35%, transparent 55%, rgba(0, 0, 0, .35)); pointer-events: none; }
+.mc.pic > :not(.mbg) { position: relative; z-index: 1; }
+.mc.pic .md { color: #fff !important; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+.mc.pic.today .md { text-shadow: none; }
+.mc.pic { justify-content: space-between; }
+.mc.pic .mev { background: rgba(255, 255, 255, .82); backdrop-filter: blur(2px); }
+.mc.pic .md + .mev { margin-top: auto; }
 .mc .md { font-family: "Orbit", var(--f-body); font-size: 12px; align-self: flex-start; padding: 1px 6px; border-radius: 999px; }
 .mc.today .md { background: var(--mint-d); color: #fff !important; }
 .mev { display: block; width: 100%; text-align: left; border: 0; border-radius: 5px; padding: 1px 5px; font-size: 11.5px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -241,7 +251,7 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .mli .cav img { width: 100%; height: 100%; object-fit: cover; }
 .mli b { font-weight: 600; font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mli small { color: var(--muted); font-size: 12px; }
 .mnone, .mhint { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; }
-@media (max-width: 600px) { .mev { font-size: 10px; padding: 0 3px; } .mc { padding: 2px; min-height: 58px; } }
+@media (max-width: 600px) { .mev { font-size: 10px; padding: 0 3px; } .mc { padding: 2px; min-height: 58px; } .mc.pic .mev.bd { width: auto; align-self: flex-start; font-size: 0; padding: 0 3px; } .mc.pic .mev.bd::first-letter { font-size: 11px; } }
 .advhead { text-align: center; }
 .advhead small { font-family: "Cormorant Garamond", serif; letter-spacing: .4em; font-size: 12px; color: var(--muted); }
 .advhead h2 { margin: 4px 0 0; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: clamp(34px, 6vw, 52px); color: var(--pink-d); line-height: 1; }
@@ -1157,7 +1167,7 @@ function coverOf(key) {
 }
 function assetInUse(aid) {
   return Object.values(site.covers || {}).some(c => c?.img?.id === aid) || (site.stickers || []).includes(aid) ||
-    Object.values(S).some(list => list.some(x => [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].some(r => r?.id === aid)));
+    Object.values(S).some(list => list.some(x => [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].some(r => r?.id === aid)));
 }
 async function setCover(key, val) {
   const [kind, id] = key.split(':');
@@ -1597,8 +1607,8 @@ let calMonth = null; // [year, month 0-11]
 function parseMD(t) { const m = String(t || '').match(/(\d{1,2})\s*(?:월|[\/.\-])\s*(\d{1,2})/); if (!m) return null; const mo = +m[1], d = +m[2]; return mo >= 1 && mo <= 12 && d >= 1 && d <= 31 ? [mo, d] : null; }
 function monthItems(y, mo) {
   const out = [];
-  for (const c of S.characters) { const md = parseMD(c.birthday); if (md && md[0] === mo + 1) out.push({ day: md[1], kind: 'bday', name: c.name, open: `data-open="characters:${c.id}"`, av: c.avatar }); }
-  for (const w of S.worlds) for (const m of w.cast || []) { if (isNpc(m)) continue; const md = parseMD(m.birthday); if (md && md[0] === mo + 1) out.push({ day: md[1], kind: 'bday', name: m.name, open: `data-castopen="${w.id}:${m.id}"`, av: m.avatar }); }
+  for (const c of S.characters) { const md = parseMD(c.birthday); if (md && md[0] === mo + 1) out.push({ day: md[1], kind: 'bday', name: c.name, open: `data-open="characters:${c.id}"`, av: c.avatar, pic: c.bdayImg || c.avatar }); }
+  for (const w of S.worlds) for (const m of w.cast || []) { if (isNpc(m)) continue; const md = parseMD(m.birthday); if (md && md[0] === mo + 1) out.push({ day: md[1], kind: 'bday', name: m.name, open: `data-castopen="${w.id}:${m.id}"`, av: m.avatar, pic: m.bdayImg || m.avatar }); }
   for (const e of S.events) { if (+e.month !== mo + 1) continue; const ey = String(e.year || '').trim(); if (ey && +ey !== y) continue;
     const a = e.ref && accountOf(e.ref); out.push({ day: +e.day, kind: e.kind || '기념일', name: e.title || '', open: `data-open="events:${e.id}"`, av: a?.avatar, sub: ey ? '' : (a ? a.name : '') }); }
   return out.sort((a, b) => a.day - b.day);
@@ -1611,8 +1621,8 @@ function monthHtml() {
   const cells = [];
   for (let i = 0; i < first; i++) cells.push('<div class="mc empty"></div>');
   for (let d = 1; d <= days; d++) {
-    const its = items.filter(it => it.day === d), dow = (first + d - 1) % 7;
-    cells.push(`<div class="mc ${isToday(d) ? 'today' : ''} ${dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''}" ${canWrite ? `data-calday="${d}"` : ''}><span class="md">${d}</span>${its.map(it => `<button class="mev ${it.kind === 'bday' ? 'bd' : 'ev'}" ${it.open} title="${esc(it.name)}">${EV_MARK[it.kind] || '·'} ${esc(it.name)}</button>`).join('')}</div>`);
+    const its = items.filter(it => it.day === d), dow = (first + d - 1) % 7, pic = its.find(it => it.kind === 'bday' && it.pic)?.pic;
+    cells.push(`<div class="mc ${pic ? 'pic' : ''} ${isToday(d) ? 'today' : ''} ${dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''}" ${canWrite ? `data-calday="${d}"` : ''}>${pic ? `<img class="mbg" src="${imgS(pic)}" style="${posC(pic)}" alt="" loading="lazy">` : ''}<span class="md">${d}</span>${its.map(it => `<button class="mev ${it.kind === 'bday' ? 'bd' : 'ev'}" ${it.open} title="${esc(it.name)}">${EV_MARK[it.kind] || '·'} ${esc(it.name)}</button>`).join('')}</div>`);
   }
   while (cells.length % 7) cells.push('<div class="mc empty"></div>');
   const list = items.length ? `<div class="mlist">${items.map(it => `<button class="mli" ${it.open}><span class="mld">${mo + 1}.${it.day}</span><span class="mlm">${EV_MARK[it.kind] || '·'}</span>${it.av ? `<span class="cav"><img src="${imgS(it.av)}" style="${posT(it.av)}" alt=""></span>` : ''}<b>${esc(it.name)}</b>${it.kind === 'bday' ? '<small>생일</small>' : ''}</button>`).join('')}</div>` : '<p class="mnone">이번 달엔 아직 일정이 없어요. 날짜를 눌러 기념일을 넣어 보세요.</p>';
@@ -2336,6 +2346,7 @@ const FIELDS = {
     { k: 'kind', t: 'kind', l: '종류' },
     { k: 'tagline', t: 'text', l: '한 줄 소개', ph: '예: 비 오는 날만 문을 여는 골동품점 주인' },
     { row: [{ k: 'birthday', t: 'text', l: '생일', ph: '예: 3월 14일' }, { k: 'gender', t: 'text', l: '성별', ph: '예: 여성, 남성, 무성, 비공개' }] },
+    { k: 'bdayImg', t: 'image', l: '생일 달력 사진 (비워두면 프로필 사진)' },
     { k: 'worldIds', t: 'worlds', l: '세계관 (여러 개 고를 수 있어요)' },
     { k: 'rels', t: 'rels', l: '관계' },
     { k: 'songs', t: 'songs', l: '테마곡' },
@@ -2477,7 +2488,7 @@ function fieldHtml(f, d) {
         <div style="display:flex;gap:6px;max-width:420px"><input type="text" id="f_newkind" placeholder="새 종류 만들기 (예: 오너캐, 드림주, NPC)"><button type="button" class="btn sm" data-act="addkind">＋ 추가</button></div></div>`;
     case 'chars': return `<div class="fld"><span class="lbl">${f.l}</span>${S.characters.length ? `<div class="picks">${sorted(S.characters, 'characters').map(c => `<button type="button" class="chip" data-pick="${c.id}" aria-pressed="${(v || []).includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>` : `<span class="hint">캐릭터 서랍에 캐릭터를 먼저 추가하면 연결할 수 있어요.</span>`}</div>`;
     case 'image': return `<div class="fld"><span class="lbl">${f.l}</span><div class="imgfld"><div class="prev ${f.wide ? 'wide' : ''}">${v ? `<img src="${imgS(v)}" style="${pos(v)}" alt="">` : '없음'}</div>
-        ${assets ? `<label class="btn sm filebtn">${v ? '바꾸기' : '이미지 올리기'}<input type="file" accept="image/*" id="${id}" data-img="${f.k}"></label>${v && !f.noPos ? `<button type="button" class="btn sm" data-imgpos="${f.k}" data-tabs="${f.k === 'cover' ? (sheet.type === 'prompts' ? 'pcover' : sheet.type === 'shoots' ? 'mag' : 'wcover') : sheet.castEdit ? 'cast' : 'avatar'}">위치 조정</button>` : ''}${v ? `<button type="button" class="btn sm ghost" data-unimg="${f.k}">지우기</button>` : ''}` : '<span class="hint">이미지는 이 페이지의 편집 권한이 있을 때만 올릴 수 있어요.</span>'}</div></div>`;
+        ${assets ? `<label class="btn sm filebtn">${v ? '바꾸기' : '이미지 올리기'}<input type="file" accept="image/*" id="${id}" data-img="${f.k}"></label>${v && !f.noPos ? `<button type="button" class="btn sm" data-imgpos="${f.k}" data-tabs="${f.k === 'bdayImg' ? 'bday' : f.k === 'cover' ? (sheet.type === 'prompts' ? 'pcover' : sheet.type === 'shoots' ? 'mag' : 'wcover') : sheet.castEdit ? 'cast' : 'avatar'}">위치 조정</button>` : ''}${v ? `<button type="button" class="btn sm ghost" data-unimg="${f.k}">지우기</button>` : ''}` : '<span class="hint">이미지는 이 페이지의 편집 권한이 있을 때만 올릴 수 있어요.</span>'}</div></div>`;
     case 'gallery': return `<div class="fld"><span class="lbl">${f.l}</span>${f.hint ? hint : ''}<div class="gal-edit">${(v || []).map((g, i) => `<div class="it"><div class="th"><img src="${imgS(g)}" style="${posT(g)}" alt="">${g.more?.length ? `<span class="nmore">+${g.more.length}</span>` : ''}<button type="button" data-ungal="${f.k}:${i}" aria-label="이미지 빼기">✕</button><button type="button" class="posb" data-galpos="${f.k}:${i}" data-tabs="${f.k === 'gallery' ? 'gallery' : 'album'}" aria-label="위치 조정">✥</button></div><input type="text" id="gcap_${f.k}_${i}" data-gcap="${f.k}:${i}" value="${esc(g.caption || '')}" placeholder="설명"></div>`).join('')}</div>
         ${assets ? `<div><label class="btn sm filebtn">＋ 이미지 추가 (여러 장 가능)<input type="file" accept="image/*" multiple id="${id}" data-gal="${f.k}"></label></div>` : ''}</div>`;
     case 'days': {
@@ -2510,6 +2521,7 @@ const CAST_FIELDS = [
   { row: [{ k: 'name', t: 'text', l: '이름', req: 1 }, { k: 'role', t: 'select', l: '구분', opts: [['main', '메인 캐릭터'], ['npc', 'NPC']] }] },
   { row: [{ k: 'birthday', t: 'text', l: '생일', ph: '예: 3월 14일' }, { k: 'gender', t: 'text', l: '성별', ph: '예: 여성, 남성, 비공개' }] },
   { k: 'tagline', t: 'text', l: '한 줄 소개', ph: '예: 등대를 지키는 무뚝뚝한 청년' },
+  { k: 'bdayImg', t: 'image', l: '생일 달력 사진 (비워두면 사진)' },
   { k: 'appearance', t: 'area', l: '외모' },
   { k: 'personality', t: 'area', l: '성격' },
   { k: 'speech', t: 'area', l: '말투 · 대사 예시' },
@@ -2728,7 +2740,7 @@ async function save() {
   }
 }
 function assetIdsOf(x) {
-  return [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].filter(Boolean).map(a => a.id);
+  return [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].filter(Boolean).map(a => a.id);
 }
 async function remove() {
   const { type, id } = sheet, x = byId(type, id);
@@ -2846,6 +2858,7 @@ const POS_TABS = {
   wcover: [['', '세계관 페이지', '21/8', false, '세계관을 열었을 때 맨 위에 보이는 사진이에요.'], ['c', '목록 카드', '16/9', false, '세계관 목록 카드에 보이는 사진이에요.']],
   album: [['', '게시물', '4/5', false, '사진을 눌러 열었을 때 보이는 모습이에요.'], ['t', '격자', '1/1', false, '앨범 격자와 프로필 미리보기에 보이는 모습이에요.']],
   ighead: [['t', '앨범 헤더', '1/1', true, '앨범 맨 위 동그란 사진이에요.']],
+  bday: [['c', '달력 칸', '1/1', false, '생일 날짜 칸을 꽉 채우는 사진이에요.']],
   pcover: [['', '프롬프트 페이지', '2/1', false, '프롬프트를 열었을 때 맨 위에 보이는 사진이에요.'], ['c', '목록 카드', '2/1', false, '프롬프트 목록 카드에 보이는 사진이에요.']],
   mag: [['', '잡지 표지', '3/4', false, '잡지 표지에 보이는 사진이에요. 위쪽에 잡지 이름이 올라가요.']],
   shot: [['', '화보', '2/3', false, '화보 페이지에 보이는 세로 사진이에요.']],
