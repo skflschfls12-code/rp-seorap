@@ -243,7 +243,7 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .mev { display: block; width: 100%; text-align: left; border: 0; border-radius: 5px; padding: 1px 5px; font-size: 11.5px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mev.bd { background: var(--pink); color: #9C4F6B; } .mev.ev { background: var(--mint); color: #3E6E5C; }
 .mbody { display: grid; gap: 18px; }
-@media (min-width: 900px) { .mbody { grid-template-columns: minmax(0, 980px) clamp(240px, 24vw, 360px); justify-content: center; align-items: start; } .mside { position: sticky; top: 10px; } .mside .mlist { margin-top: 0; } .mbody .mnone { margin-top: 0; } }
+@media (min-width: 900px) { .mbody { grid-template-columns: minmax(0, 1fr) clamp(260px, calc(46vw - 200px), 760px); align-items: start; } .mside { position: sticky; top: 10px; } .mside .mlist { margin-top: 0; } .mbody .mnone { margin-top: 0; } }
 .mside h4 { margin: 0 0 8px; font-family: "Diphylleia", var(--f-display); font-weight: 400; font-size: 17px; display: flex; align-items: baseline; gap: 6px; }
 .mside h4 small { font-family: "Orbit", var(--f-body); font-size: 11px; color: var(--muted); }
 .mlist { display: flex; flex-direction: column; gap: 6px; margin: 0; }
