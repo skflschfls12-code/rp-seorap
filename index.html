@@ -225,7 +225,7 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1.5px solid var(--ink); border-left: 1px solid var(--line, #E6D3DA); }
 .mw { text-align: center; font-family: "Orbit", var(--f-body); font-size: 11.5px; padding: 6px 0; border-right: 1px solid var(--line, #E6D3DA); border-bottom: 1px solid var(--line, #E6D3DA); background: var(--mint); }
 .mw.sun, .mc.sun .md { color: #D9667E; } .mw.sat, .mc.sat .md { color: #6F8DBF; }
-.mc { height: clamp(96px, 13vw, 280px); padding: 4px; border-right: 1px solid var(--line, #E6D3DA); border-bottom: 1px solid var(--line, #E6D3DA); display: flex; flex-direction: column; gap: 3px; min-width: 0; background: var(--win); }
+.mc { aspect-ratio: 1 / 1.08; padding: 4px; border-right: 1px solid var(--line, #E6D3DA); border-bottom: 1px solid var(--line, #E6D3DA); display: flex; flex-direction: column; gap: 3px; min-width: 0; background: var(--win); }
 .mc[data-calday] { cursor: pointer; } .mc[data-calday]:hover { background: #FBFDFC; }
 .mc.empty { background: var(--checker); }
 .mc { position: relative; overflow: hidden; }
@@ -242,7 +242,11 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .mc.today .md { background: var(--mint-d); color: #fff !important; }
 .mev { display: block; width: 100%; text-align: left; border: 0; border-radius: 5px; padding: 1px 5px; font-size: 11.5px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mev.bd { background: var(--pink); color: #9C4F6B; } .mev.ev { background: var(--mint); color: #3E6E5C; }
-.mlist { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 0; }
+.mbody { display: grid; gap: 18px; }
+@media (min-width: 900px) { .mbody { grid-template-columns: minmax(0, 980px) clamp(240px, 24vw, 360px); justify-content: center; align-items: start; } .mside { position: sticky; top: 10px; } .mside .mlist { margin-top: 0; } .mbody .mnone { margin-top: 0; } }
+.mside h4 { margin: 0 0 8px; font-family: "Diphylleia", var(--f-display); font-weight: 400; font-size: 17px; display: flex; align-items: baseline; gap: 6px; }
+.mside h4 small { font-family: "Orbit", var(--f-body); font-size: 11px; color: var(--muted); }
+.mlist { display: flex; flex-direction: column; gap: 6px; margin: 0; }
 .mli { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 6px 10px; border: 1.2px solid var(--line, #E6D3DA); border-radius: 10px; background: var(--win); }
 .mli:hover { background: var(--mint); }
 .mli .mld { flex: none; width: 3.2em; font-family: "Orbit", var(--f-body); font-size: 12.5px; color: var(--muted); }
@@ -251,7 +255,7 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .mli .cav img { width: 100%; height: 100%; object-fit: cover; }
 .mli b { font-weight: 600; font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mli small { color: var(--muted); font-size: 12px; }
 .mnone, .mhint { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; }
-@media (max-width: 600px) { .mev { font-size: 10px; padding: 0 3px; } .mc { padding: 2px; height: auto; aspect-ratio: 3 / 4; } .mc.pic .mev.bd { width: auto; align-self: flex-start; font-size: 0; padding: 0 3px; } .mc.pic .mev.bd::first-letter { font-size: 11px; } }
+@media (max-width: 600px) { .mev { font-size: 10px; padding: 0 3px; } .mc { padding: 2px; aspect-ratio: 3 / 4; } .mc.pic .mev.bd { width: auto; align-self: flex-start; font-size: 0; padding: 0 3px; } .mc.pic .mev.bd::first-letter { font-size: 11px; } }
 .advhead { text-align: center; }
 .advhead small { font-family: "Cormorant Garamond", serif; letter-spacing: .4em; font-size: 12px; color: var(--muted); }
 .advhead h2 { margin: 4px 0 0; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: clamp(34px, 6vw, 52px); color: var(--pink-d); line-height: 1; }
@@ -1628,8 +1632,8 @@ function monthHtml() {
   const list = items.length ? `<div class="mlist">${items.map(it => `<button class="mli" ${it.open}><span class="mld">${mo + 1}.${it.day}</span><span class="mlm">${EV_MARK[it.kind] || '·'}</span>${it.av ? `<span class="cav"><img src="${imgS(it.av)}" style="${posT(it.av)}" alt=""></span>` : ''}<b>${esc(it.name)}</b>${it.kind === 'bday' ? '<small>생일</small>' : ''}</button>`).join('')}</div>` : '<p class="mnone">이번 달엔 아직 일정이 없어요. 날짜를 눌러 기념일을 넣어 보세요.</p>';
   return `<div class="win c-mint monthwin">${winbar(`CALENDAR · ${y}`)}<div class="wbody">
     <div class="mhead"><button class="btn sm" data-calmv="-1" aria-label="이전 달">‹</button><h3><small>${y}</small>${mo + 1}월</h3><button class="btn sm" data-calmv="1" aria-label="다음 달">›</button>${y !== now.getFullYear() || mo !== now.getMonth() ? '<button class="btn sm ghost" data-calmv="0">오늘</button>' : ''}</div>
-    <div class="mgrid">${['일', '월', '화', '수', '목', '금', '토'].map((w, i) => `<div class="mw ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</div>`).join('')}${cells.join('')}</div>
-    ${list}<p class="mhint">🎂 생일은 캐릭터 프로필의 생일(예: 3월 14일)에서 자동으로 나와요.${canWrite ? ' 날짜 빈 곳을 누르면 그날로 일정을 추가해요.' : ''}</p></div></div>`;
+    <div class="mbody"><div class="mgrid">${['일', '월', '화', '수', '목', '금', '토'].map((w, i) => `<div class="mw ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</div>`).join('')}${cells.join('')}</div>
+    <aside class="mside"><h4>${mo + 1}월의 일정 <small>${items.length}</small></h4>${list}</aside></div><p class="mhint">🎂 생일은 캐릭터 프로필의 생일(예: 3월 14일)에서 자동으로 나와요.${canWrite ? ' 날짜 빈 곳을 누르면 그날로 일정을 추가해요.' : ''}</p></div></div>`;
 }
 /* ---------- Advent calendar: days = { 1..25: { img, ref, msg } }, opened = [day numbers] ---------- */
 // scattered order and sizes: s 1x1, w wide, t tall, b big
