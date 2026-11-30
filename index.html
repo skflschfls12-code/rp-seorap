@@ -218,6 +218,30 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 
 .coverbox { aspect-ratio: 16 / 9; width: 100%; border: 1.5px solid var(--ink); border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: var(--blue); }
 .coverbox img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.monthwin .wbody { padding: 14px clamp(8px, 2vw, 18px) 16px; }
+.mhead { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 12px; }
+.mhead h3 { margin: 0; min-width: 5em; text-align: center; font-family: "Diphylleia", var(--f-display); font-weight: 400; font-size: 26px; line-height: 1.1; }
+.mhead h3 small { display: block; font-family: "Orbit", var(--f-body); font-size: 11px; letter-spacing: .2em; color: var(--muted); }
+.mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1.5px solid var(--ink); border-left: 1px solid var(--line, #E6D3DA); }
+.mw { text-align: center; font-family: "Orbit", var(--f-body); font-size: 11.5px; padding: 6px 0; border-right: 1px solid var(--line, #E6D3DA); border-bottom: 1px solid var(--line, #E6D3DA); background: var(--mint); }
+.mw.sun, .mc.sun .md { color: #D9667E; } .mw.sat, .mc.sat .md { color: #6F8DBF; }
+.mc { min-height: clamp(64px, 10vw, 104px); padding: 4px; border-right: 1px solid var(--line, #E6D3DA); border-bottom: 1px solid var(--line, #E6D3DA); display: flex; flex-direction: column; gap: 3px; min-width: 0; background: var(--win); }
+.mc[data-calday] { cursor: pointer; } .mc[data-calday]:hover { background: #FBFDFC; }
+.mc.empty { background: var(--checker); }
+.mc .md { font-family: "Orbit", var(--f-body); font-size: 12px; align-self: flex-start; padding: 1px 6px; border-radius: 999px; }
+.mc.today .md { background: var(--mint-d); color: #fff !important; }
+.mev { display: block; width: 100%; text-align: left; border: 0; border-radius: 5px; padding: 1px 5px; font-size: 11.5px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mev.bd { background: var(--pink); color: #9C4F6B; } .mev.ev { background: var(--mint); color: #3E6E5C; }
+.mlist { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.mli { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 6px 10px; border: 1.2px solid var(--line, #E6D3DA); border-radius: 10px; background: var(--win); }
+.mli:hover { background: var(--mint); }
+.mli .mld { flex: none; width: 3.2em; font-family: "Orbit", var(--f-body); font-size: 12.5px; color: var(--muted); }
+.mli .mlm { flex: none; width: 1.2em; text-align: center; }
+.mli .cav { flex: none; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; border: 1.2px solid var(--ink); }
+.mli .cav img { width: 100%; height: 100%; object-fit: cover; }
+.mli b { font-weight: 600; font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mli small { color: var(--muted); font-size: 12px; }
+.mnone, .mhint { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 600px) { .mev { font-size: 10px; padding: 0 3px; } .mc { padding: 2px; min-height: 58px; } }
 .advhead { text-align: center; }
 .advhead small { font-family: "Cormorant Garamond", serif; letter-spacing: .4em; font-size: 12px; color: var(--muted); }
 .advhead h2 { margin: 4px 0 0; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 500; font-size: clamp(34px, 6vw, 52px); color: var(--pink-d); line-height: 1; }
@@ -982,7 +1006,8 @@ const TYPES = {
   scenes:     { label: '명장면', en: 'BEST SCENES', sub: '마음에 든 채팅 조각', add: '장면 저장', color: 'mint', file: 'CHAT.log' },
   worlds:     { label: '세계관', en: 'WORLDS', sub: '설정과 이미지', add: '세계관 만들기', color: 'blue', file: 'WORLD' },
   prompts:    { label: '프롬프트', en: 'PROMPTS', sub: '자주 쓰는 문구', add: '프롬프트 추가', color: 'yellow', file: 'MEMO.txt' },
-  advents:    { label: '캘린더', en: 'ADVENT CALENDAR', sub: '하루에 하나씩 열기', add: '캘린더 만들기', color: 'pink', file: 'ADVENT' },
+  events:     { label: '달력', en: 'CALENDAR', sub: '생일 · 기념일', add: '일정 추가', color: 'mint', file: 'EVENT' },
+  advents:    { label: '어드벤트', en: 'ADVENT CALENDAR', sub: '하루에 하나씩 열기', add: '캘린더 만들기', color: 'pink', file: 'ADVENT' },
   shoots:     { label: '화보', en: 'PHOTO SHOOT', sub: '같은 테마로 모아보기', add: '화보 만들기', color: 'pink', file: 'SHOOT' },
   awards:     { label: '명예의 전당', en: 'HALL OF FAME', sub: '내가 매기는 순위', add: '상 만들기', color: 'yellow', file: 'AWARD' },
 };
@@ -991,6 +1016,7 @@ const GLYPH = {
   characters: '<path d="M16 21.5s-5-3-5-6.2c0-1.8 1.4-3 2.9-3 1 0 1.7.5 2.1 1.2.4-.7 1.1-1.2 2.1-1.2 1.5 0 2.9 1.2 2.9 3 0 3.2-5 6.2-5 6.2z" fill="var(--pink-d)"/>',
   scenes: '<path d="M10 12h12a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 22 20h-7l-3 2.5V20h-2a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 10 12z" fill="#fff" stroke="var(--ink)" stroke-width="1.2"/><circle cx="13" cy="16" r="1" fill="var(--mint-d)"/><circle cx="16" cy="16" r="1" fill="var(--mint-d)"/><circle cx="19" cy="16" r="1" fill="var(--mint-d)"/>',
   worlds: '<path d="M16 10.5l1.7 3.6 3.9.5-2.9 2.7.8 3.9-3.5-1.9-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z" fill="var(--blue-d)"/>',
+  events: '<rect x="10" y="11" width="12" height="11" rx="1.5" fill="#fff" stroke="var(--ink)" stroke-width="1.1"/><path d="M10 14.5h12M13 9.6v2.6M19 9.6v2.6" stroke="var(--ink)" stroke-width="1.1" stroke-linecap="round"/><path d="M16 20.4s-2.6-1.6-2.6-3.2c0-.9.7-1.5 1.4-1.5.6 0 .9.3 1.2.7.3-.4.6-.7 1.2-.7.7 0 1.4.6 1.4 1.5 0 1.6-2.6 3.2-2.6 3.2z" fill="var(--mint-d)"/>',
   advents: '<rect x="10" y="11" width="12" height="11" rx="1.5" fill="#fff" stroke="var(--ink)" stroke-width="1.1"/><path d="M10 14.5h12M13 9.6v2.6M19 9.6v2.6" stroke="var(--ink)" stroke-width="1.1" stroke-linecap="round"/><path d="M16 16.2l.8 1.6 1.7.2-1.3 1.1.4 1.7-1.6-.9-1.6.9.4-1.7-1.3-1.1 1.7-.2z" fill="var(--pink-d)"/>',
   shoots: '<rect x="10" y="12.5" width="12" height="9" rx="1.6" fill="#fff" stroke="var(--ink)" stroke-width="1.1"/><path d="M13.5 12.5l1-1.6h3l1 1.6" fill="#fff" stroke="var(--ink)" stroke-width="1.1" stroke-linejoin="round"/><circle cx="16" cy="17" r="2.4" fill="var(--pink-d)"/>',
   awards: '<path d="M12 11h8v3.2a4 4 0 0 1-8 0z" fill="#F7D774" stroke="var(--ink)" stroke-width="1.1"/><path d="M12 12.2h-1.6a1.6 1.6 0 0 0 1.8 2.6M20 12.2h1.6a1.6 1.6 0 0 1-1.8 2.6" fill="none" stroke="var(--ink)" stroke-width="1"/><path d="M16 18.2v1.8M13.6 21.4h4.8" stroke="var(--ink)" stroke-width="1.2" stroke-linecap="round"/>',
@@ -1011,8 +1037,8 @@ const ICO = {
 const winbar = (title, extra = '') => `<div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span class="wt">${title}</span>${extra}<span class="wbtns" aria-hidden="true"><span>♡</span><span>✕</span></span></div>`;
 
 const PROMPT_CATS = ['시스템 프롬프트', '첫 메시지', '페르소나', 'OOC · 지시문', '이미지 생성', '기타'];
-const S = { characters: [], scenes: [], worlds: [], prompts: [], advents: [], shoots: [], awards: [] };
-const loaded = { characters: false, scenes: false, worlds: false, prompts: false, advents: false, shoots: false, awards: false };
+const S = { characters: [], scenes: [], worlds: [], prompts: [], events: [], advents: [], shoots: [], awards: [] };
+const loaded = { characters: false, scenes: false, worlds: false, prompts: false, events: false, advents: false, shoots: false, awards: false };
 let db = null, assets = null, user = null, canWrite = true, status = 'connecting';
 let view = 'characters', query = '', filter = { tag: null, sub: 'all' };
 let site = {}, coverEdit = null, coverDrag = null, coverArmed = null;
@@ -1203,7 +1229,7 @@ function bodyHtml() {
   if (status === 'offline') html += alertWin(`저장소에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.${loadError ? `<br><small style="color:var(--muted)">오류 내용: ${esc(loadError)}</small>` : ''}`);
   else if (status === 'connecting') html += alertWin('서랍을 여는 중이에요… 잠시만요!', 'LOADING');
   else if (!canWrite) html += alertWin('보기 전용이에요. 이 서랍장의 주인만 내용을 바꿀 수 있어요.', 'NOTICE');
-  html += query ? renderSearch() : renderFilters() + renderList();
+  html += query ? renderSearch() : view === 'events' ? monthHtml() : renderFilters() + renderList();
   return html + '<div class="bottomdeco" aria-hidden="true"></div>';
 }
 function alertWin(msg, title = 'ERROR') {
@@ -1297,6 +1323,7 @@ function cardFor(type, x) {
       ${x.summary ? `<p class="desc">${esc(x.summary)}</p>` : ''}
       <div class="row"><div class="tags"><span class="lbl-box">IMG ${(x.gallery || []).length + (x.cover ? 1 : 0)}</span><span class="lbl-box">CHARA ${n}</span>${(x.cast || []).length ? `<span class="lbl-box">CAST ${x.cast.length}</span>` : ''}<span class="lbl-box">NOTE ${(x.sections || []).length}</span></div>${exPill(x)}</div></div></button>`;
   }
+  if (type === 'events') return `<button class="win card c-mint" ${open}>${winbar(`${EV_MARK[x.kind] || '♥'} EVENT`)}<div class="wbody"><h3>${star}${esc(x.title || '')}</h3><p class="desc">${String(x.year || '').trim() ? esc(x.year) + '년 ' : '매년 '}${esc(x.month)}월 ${esc(x.day)}일</p></div></button>`;
   if (type === 'advents') {
     const filled = Object.values(x.days || {}).filter(g => g?.img).length, open = (x.opened || []).length;
     return `<button class="win card c-pink advcard" data-open="advents:${x.id}">${winbar('🎄 ADVENT')}<div class="wbody">
@@ -1345,6 +1372,7 @@ function emptyFor(t) {
     characters: ['아직 캐릭터가 없어요', '내 페르소나나 마음에 드는 봇의 프로필을 저장해 두세요. 외모, 성격, 말투를 정리하고 한 번에 복사할 수 있어요.'],
     scenes: ['저장한 장면이 없어요', '채팅하다 좋았던 부분을 그대로 붙여넣으세요. “이름: 대사” 형식은 말풍선으로, *별표*는 지문으로 보여줘요.'],
     worlds: ['세계관을 만들어 보세요', '대표 이미지와 갤러리, 지역·세력·역사 같은 설정 항목을 자유롭게 추가할 수 있어요.'],
+    events: ['', ''],
     advents: ['아직 캘린더가 없어요', '12월 1일부터 크리스마스까지, 날짜마다 그림을 하나씩 넣어 두면 그날이 됐을 때 문을 열 수 있어요.'],
     shoots: ['아직 화보가 없어요', '「2026 크리스마스」처럼 테마를 하나 만들고, 같은 분위기로 뽑은 캐릭터들 이미지를 한곳에 모아 보세요.'],
     awards: ['아직 상이 없어요', '「올해의 최애」, 「미모 부문」처럼 상을 만들고 내 캐릭터와 등장인물에게 순위를 매겨 보세요.'],
@@ -1563,6 +1591,36 @@ function magCover(x, small) {
     ${x.coverLine ? `<span class="cl"><small>${esc(x.coverLine)}</small></span>` : ''}</div>`;
 }
 // photo book: the cover, then one photo per page; two-page spreads on wide screens, single pages on phones
+/* ---------- Month calendar: character birthdays (read from their profile) + saved events ---------- */
+let calMonth = null; // [year, month 0-11]
+// "3월 14일", "3/14", "03-14", "3.14" → [month, day]
+function parseMD(t) { const m = String(t || '').match(/(\d{1,2})\s*(?:월|[\/.\-])\s*(\d{1,2})/); if (!m) return null; const mo = +m[1], d = +m[2]; return mo >= 1 && mo <= 12 && d >= 1 && d <= 31 ? [mo, d] : null; }
+function monthItems(y, mo) {
+  const out = [];
+  for (const c of S.characters) { const md = parseMD(c.birthday); if (md && md[0] === mo + 1) out.push({ day: md[1], kind: 'bday', name: c.name, open: `data-open="characters:${c.id}"`, av: c.avatar }); }
+  for (const w of S.worlds) for (const m of w.cast || []) { if (isNpc(m)) continue; const md = parseMD(m.birthday); if (md && md[0] === mo + 1) out.push({ day: md[1], kind: 'bday', name: m.name, open: `data-castopen="${w.id}:${m.id}"`, av: m.avatar }); }
+  for (const e of S.events) { if (+e.month !== mo + 1) continue; const ey = String(e.year || '').trim(); if (ey && +ey !== y) continue;
+    const a = e.ref && accountOf(e.ref); out.push({ day: +e.day, kind: e.kind || '기념일', name: e.title || '', open: `data-open="events:${e.id}"`, av: a?.avatar, sub: ey ? '' : (a ? a.name : '') }); }
+  return out.sort((a, b) => a.day - b.day);
+}
+const EV_MARK = { bday: '🎂', '기념일': '♥', '이벤트': '✦', '기타': '·' };
+function monthHtml() {
+  const now = new Date(); if (!calMonth) calMonth = [now.getFullYear(), now.getMonth()];
+  const [y, mo] = calMonth, first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate(), items = monthItems(y, mo);
+  const isToday = d => y === now.getFullYear() && mo === now.getMonth() && d === now.getDate();
+  const cells = [];
+  for (let i = 0; i < first; i++) cells.push('<div class="mc empty"></div>');
+  for (let d = 1; d <= days; d++) {
+    const its = items.filter(it => it.day === d), dow = (first + d - 1) % 7;
+    cells.push(`<div class="mc ${isToday(d) ? 'today' : ''} ${dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''}" ${canWrite ? `data-calday="${d}"` : ''}><span class="md">${d}</span>${its.map(it => `<button class="mev ${it.kind === 'bday' ? 'bd' : 'ev'}" ${it.open} title="${esc(it.name)}">${EV_MARK[it.kind] || '·'} ${esc(it.name)}</button>`).join('')}</div>`);
+  }
+  while (cells.length % 7) cells.push('<div class="mc empty"></div>');
+  const list = items.length ? `<div class="mlist">${items.map(it => `<button class="mli" ${it.open}><span class="mld">${mo + 1}.${it.day}</span><span class="mlm">${EV_MARK[it.kind] || '·'}</span>${it.av ? `<span class="cav"><img src="${imgS(it.av)}" style="${posT(it.av)}" alt=""></span>` : ''}<b>${esc(it.name)}</b>${it.kind === 'bday' ? '<small>생일</small>' : ''}</button>`).join('')}</div>` : '<p class="mnone">이번 달엔 아직 일정이 없어요. 날짜를 눌러 기념일을 넣어 보세요.</p>';
+  return `<div class="win c-mint monthwin">${winbar(`CALENDAR · ${y}`)}<div class="wbody">
+    <div class="mhead"><button class="btn sm" data-calmv="-1" aria-label="이전 달">‹</button><h3><small>${y}</small>${mo + 1}월</h3><button class="btn sm" data-calmv="1" aria-label="다음 달">›</button>${y !== now.getFullYear() || mo !== now.getMonth() ? '<button class="btn sm ghost" data-calmv="0">오늘</button>' : ''}</div>
+    <div class="mgrid">${['일', '월', '화', '수', '목', '금', '토'].map((w, i) => `<div class="mw ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</div>`).join('')}${cells.join('')}</div>
+    ${list}<p class="mhint">🎂 생일은 캐릭터 프로필의 생일(예: 3월 14일)에서 자동으로 나와요.${canWrite ? ' 날짜 빈 곳을 누르면 그날로 일정을 추가해요.' : ''}</p></div></div>`;
+}
 /* ---------- Advent calendar: days = { 1..25: { img, ref, msg } }, opened = [day numbers] ---------- */
 // scattered order and sizes: s 1x1, w wide, t tall, b big
 const ADV_LAY = [[7, 'b'], [1, 's'], [19, 't'], [12, 's'], [4, 'w'], [23, 's'], [15, 's'], [9, 't'], [2, 'w'], [17, 's'], [25, 'b'], [11, 's'], [5, 't'], [20, 's'], [14, 'w'], [8, 's'], [22, 's'], [3, 's'], [16, 't'], [10, 'w'], [24, 's'], [6, 's'], [18, 'w'], [13, 't'], [21, 'w']];
@@ -2251,6 +2309,10 @@ function viewBody(type, x) {
   }
   if (type === 'awards') return awardView(x);
   if (type === 'advents') return advView(x);
+  if (type === 'events') { const a = x.ref && accountOf(x.ref);
+    return `<div class="awardhead"><span class="lbl-box fill">${EV_MARK[x.kind] || '♥'} ${esc(x.kind || '기념일')}</span><h2>${x.fav ? '<span class="star">★</span>' : ''}${esc(x.title || '')}</h2><p class="prose">${String(x.year || '').trim() ? esc(x.year) + '년 ' : '매년 '}${esc(x.month)}월 ${esc(x.day)}일</p>
+      ${a ? `<div class="links" style="justify-content:center"><button class="link-chip" ${openAttr(x.ref)}><span class="av">${avHtml(a.avatar, a.name)}</span>${esc(a.name)}</button></div>` : ''}</div>
+      ${x.note ? section('NOTE · 메모', x.note, 'mint') : ''}`; }
   if (type === 'shoots') {
     const sh = (x.shots || []).filter(g => g.img);
     return `${magImg(x) ? `<div class="magwrap"><button class="magbtn" data-book="${x.id}" aria-label="화보집 넘겨보기">${magCover(x)}</button><button class="btn primary" data-book="${x.id}">📖 화보집 넘겨보기</button></div>` : ''}<div class="awardhead"><span class="lbl-box fill">📷 PHOTO SHOOT</span><h2>${x.fav ? '<span class="star">★</span>' : ''}${esc(x.title || '이름 없는 화보')}</h2>${x.desc ? `<p class="prose">${esc(x.desc)}</p>` : ''}</div>
@@ -2313,6 +2375,15 @@ const FIELDS = {
     { k: 'tags', t: 'tags', l: '태그' },
   ],
 };
+const MONTH_OPTS = Array.from({ length: 12 }, (_, i) => [String(i + 1), (i + 1) + '월']);
+const DAY_OPTS = Array.from({ length: 31 }, (_, i) => [String(i + 1), (i + 1) + '일']);
+FIELDS.events = [
+  { k: 'title', t: 'text', l: '이름', req: 1, ph: '예: 해리엇 x 클라리스 1주년, 첫 만남' },
+  { row: [{ k: 'month', t: 'select', l: '월', opts: MONTH_OPTS }, { k: 'day', t: 'select', l: '일', opts: DAY_OPTS }, { k: 'year', t: 'text', l: '연도 (비우면 매년)', ph: '예: 2026' }] },
+  { k: 'kind', t: 'select', l: '종류', opts: [['기념일', '♥ 기념일'], ['이벤트', '✦ 이벤트'], ['기타', '· 기타']] },
+  { k: 'ref', t: 'select', l: '관련 캐릭터', get opts() { return [['', '없음'], ...accounts().map(a => [a.ref, a.name + (a.sub ? ' · ' + a.sub : '')])]; } },
+  { k: 'note', t: 'area', l: '메모' },
+];
 FIELDS.advents = [
   { row: [{ k: 'title', t: 'text', l: '캘린더 이름', req: 1, ph: '예: 2026 어드벤트 캘린더' }, { k: 'year', t: 'text', l: '연도', ph: '2026' }] },
   { k: 'desc', t: 'text', l: '한마디', ph: '예: 크리스마스까지 하루에 하나씩' },
@@ -2342,6 +2413,7 @@ const DEFAULTS = {
   worlds: () => ({ sections: [{ title: '지역', body: '' }, { title: '세력', body: '' }, { title: '역사', body: '' }], gallery: [], tags: [] }),
   prompts: () => ({ category: PROMPT_CATS[0], tags: [] }),
   shoots: () => ({ shots: [], tags: [] }),
+  events: () => ({ month: String((calMonth?.[1] ?? new Date().getMonth()) + 1), day: String(new Date().getDate()), year: '', kind: '기념일', ref: '' }),
   advents: () => ({ year: String(new Date().getFullYear()), days: {}, opened: [] }),
 };
 function fieldHtml(f, d) {
@@ -2852,7 +2924,7 @@ document.addEventListener('click', async e => {
     else if (bgm && n) { const src = bgm.src, i = (bgm.i + (op === 'next' ? 1 : -1) + n) % n; bgm = null; playSong(src, i); }
     return;
   }
-  const t = e.target.closest('button, [data-open], [data-scrim], [data-adv]');
+  const t = e.target.closest('button, [data-open], [data-scrim], [data-adv], [data-calday]');
   if (!t) return;
   if (t.dataset.igpost !== undefined) { const [w, id] = t.dataset.igpost.split(':'); openPost(w, id, t.dataset.igref); return; }
   if (t.dataset.mention) { openAccount(t.dataset.mention); return; }
@@ -2937,6 +3009,8 @@ document.addEventListener('click', async e => {
       });
     }
   }
+  if (t.dataset.calday) { openEdit('events'); const d = sheet.draft; d.month = String(calMonth[1] + 1); d.day = t.dataset.calday; rerenderEdit(); return; }
+  if (t.dataset.calmv !== undefined) { const d = +t.dataset.calmv, now = new Date(); if (!d) calMonth = [now.getFullYear(), now.getMonth()]; else { const dt = new Date(calMonth[0], calMonth[1] + d, 1); calMonth = [dt.getFullYear(), dt.getMonth()]; } render(); return; }
   if (t.dataset.adv) {
     const [id, ns] = t.dataset.adv.split(':'), n = +ns, x = byId('advents', id), g = x?.days?.[n] || {};
     if (!x) return;
