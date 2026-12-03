@@ -269,9 +269,9 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tlml { text-align: right; }
 .tlml b { display: block; font: 400 24px/1.1 "Diphylleia", var(--f-display); color: var(--fg); }
 .tlml small { font: 11px "Orbit", var(--f-body); color: var(--muted); letter-spacing: .1em; }
-.tlis { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; gap: 12px; padding: 0 0 28px 16px; }
+.tlis { display: flex; flex-direction: column; gap: 12px; padding: 0 0 28px 16px; }
 .tli { position: relative; border: 1.2px solid var(--line, #E6D3DA); border-radius: 12px; padding: 11px 14px; background: var(--win); cursor: pointer; }
-.tlm::after { content: ""; position: absolute; left: 91px; top: 9px; width: 11px; height: 11px; border-radius: 50%; background: var(--blue-d); border: 1.5px solid var(--ink); }
+.tli::before { content: ""; position: absolute; left: -22px; top: 17px; width: 11px; height: 11px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); }
 .tli:hover { border-color: var(--ink); }
 .tldates { font: inherit; font-size: 12.5px; color: var(--fg); background: var(--win); border: 1.2px solid var(--ink); border-radius: 999px; padding: 2px 12px; margin-left: 8px; cursor: pointer; }
 .tldates:hover { background: var(--pink); }
@@ -319,17 +319,20 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tlw > span { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--fg); border: 1px solid var(--line, #E6D3DA); border-radius: 999px; padding: 2px 10px 2px 2px; }
 .tlw .av { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; border: 1.2px solid var(--ink); display: grid; place-items: center; font-size: 11px; }
 .tlw .av img { width: 100%; height: 100%; object-fit: cover; }
-.tlp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
-.tlp.one > button { grid-column: span 2; }
+.tlp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; max-width: 540px; }
+.tlp.one { grid-template-columns: minmax(0, 220px); }
 .tlp > button { padding: 0; border: 1px solid var(--line, #E6D3DA); border-radius: 8px; overflow: hidden; aspect-ratio: 1 / 1; background: var(--bg); }
 .tlp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tlp .more { font: 14px "Orbit", var(--f-body); color: var(--fg); background: var(--blue); }
 @media (max-width: 600px) {
   .tlm { grid-template-columns: minmax(0, 1fr); }
   .tlm::before { left: 6px; top: 34px; }
-  .tlml { text-align: left; display: flex; align-items: baseline; gap: 8px; padding: 0 0 8px 20px; }
+  .tlml { text-align: left; display: flex; align-items: baseline; gap: 8px; padding-bottom: 8px; }
   .tlis { padding-left: 22px; }
-  .tlm::after { left: 1px; top: 8px; }
+  .tli::before { left: -21px; }
   .tlsum { margin-left: 0; width: 100%; }
+  .tlp { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tlp > button:nth-child(4) { display: none; }
 }
 .chip .kdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
 .mrow { position: relative; } .mrow:has(.mtools[open]) { z-index: 30; }
@@ -1880,12 +1883,12 @@ function timelineHtml() {
   const months = [...new Set(vis.map(e => e.m))], dayN = {};
   for (const e of L) dayN[tlDk(e)] = (dayN[tlDk(e)] || 0) + 1;
   const nPh = L.reduce((n, e) => n + (e.auto ? 0 : e.ph.length), 0);
-  const item = e => { const [cb, cd] = tlColor(e.kind), ph = e.ph;
+  const item = e => { const [cb, cd] = tlColor(e.kind), ph = e.ph.slice(0, 4);
     const mv = canWrite && dayN[tlDk(e)] > 1 ? `<span class="tlmv"><button data-tlmv="${tlDk(e)}|${esc(tlKey(e))}|-1" aria-label="위로">↑</button><button data-tlmv="${tlDk(e)}|${esc(tlKey(e))}|1" aria-label="아래로">↓</button></span>` : '';
     return `<div class="tli" ${e.open} style="--c:${cd}">${mv}<div class="tlt"><span class="tld">${e.m ? (e.d ? e.m + '.' + String(e.d).padStart(2, '0') : e.m + '월') : ''}</span><span class="tlk" style="background:${cb}"><i style="background:${cd}"></i>${esc(e.kind)}</span></div>
       <h4>${e.av ? `<span class="tlav">${avHtml(e.av, e.title)}</span>` : ''}${esc(e.title)}</h4>${e.note ? `<p>${esc(String(e.note).split('\n')[0])}</p>` : ''}
       ${e.who.length ? `<div class="tlw">${e.who.map(c => `<span><span class="av">${avHtml(c.avatar, c.name)}</span>${esc(c.name)}</span>`).join('')}</div>` : ''}
-      ${ph.length ? `<div class="tlp ${ph.length === 1 ? 'one' : ''}">${ph.map((g, i) => `<button data-group="tlg-${esc(tlKey(e))}" data-lightbox="${img(g)}" data-cap="${esc(g.caption || '')}" aria-label="크게 보기"><img src="${imgS(g)}" style="${posT(g)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>`; };
+      ${ph.length ? `<div class="tlp ${ph.length === 1 ? 'one' : ''}">${ph.map((g, i) => i === 3 && e.ph.length > 4 ? `<button data-open="${e.open.slice(11, -1)}" class="more">+${e.ph.length - 3}</button>` : `<button data-group="tlg-${esc(tlKey(e))}" data-lightbox="${img(g)}" data-cap="${esc(g.caption || '')}" aria-label="크게 보기"><img src="${imgS(g)}" style="${posT(g)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>`; };
   return `<div class="win c-blue tlwin">${winbar(`TIMELINE · ${tlYear}`)}<div class="wbody">
     <div class="tlyears">${years.map(y => `<button class="tly" data-tly="${y}" aria-pressed="${y === tlYear}">${y}</button>`).join('')}
       ${canWrite && (S.characters.length || S.worlds.length) ? '<button class="tldates" data-tldates>만든 날 한 번에 정하기</button>' : ''}<div class="tlsum">${kinds.map(k => `<span><b>${L.filter(e => e.kind === k).length}</b>${esc(k)}</span>`).join('')}${nPh ? `<span><b>${nPh}</b>사진</span>` : ''}</div></div>
