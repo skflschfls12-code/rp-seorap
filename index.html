@@ -288,9 +288,8 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tlw .av { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; border: 1.2px solid var(--ink); display: grid; place-items: center; font-size: 11px; }
 .tlw .av img { width: 100%; height: 100%; object-fit: cover; }
 .tlp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; max-width: 540px; }
-.tlp.one { grid-template-columns: minmax(0, 300px); }
-.tlp > button { padding: 0; border: 1px solid var(--line, #E6D3DA); border-radius: 8px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--bg); }
-.tlp.one > button { aspect-ratio: 4 / 3; }
+.tlp.one { grid-template-columns: minmax(0, 220px); }
+.tlp > button { padding: 0; border: 1px solid var(--line, #E6D3DA); border-radius: 8px; overflow: hidden; aspect-ratio: 1 / 1; background: var(--bg); }
 .tlp img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tlp .more { font: 14px "Orbit", var(--f-body); color: var(--fg); background: var(--blue); }
 @media (max-width: 600px) {
@@ -481,7 +480,7 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .iplist { display: flex; flex-direction: column; gap: 12px; }
 .ip .notepad { max-height: none; margin-top: 6px; }
 .coverbox.pcover { aspect-ratio: 2 / 1; background: var(--yellow); margin-bottom: 4px; }
-.pbanner { aspect-ratio: 2 / 1; max-height: 50vh; width: 100%; border: 1.5px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--yellow); }
+.pbanner { aspect-ratio: 2 / 1; width: min(100%, 100vh); margin-inline: auto; border: 1.5px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--yellow); }
 .pbanner button { padding: 0; border: 0; width: 100%; height: 100%; display: block; cursor: zoom-in; }
 .pbanner img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .coverbox .ph { font-family: var(--f-display); font-weight: var(--dw); font-size: 48px; color: var(--blue-d); }
@@ -694,7 +693,7 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 /* post viewer */
 .igpost { position: fixed; inset: 0; z-index: 55; background: rgba(40, 30, 36, .6); display: grid; place-items: center; padding: 16px; }
 .ig-post { background: var(--win); border-radius: 12px; overflow: hidden; display: flex; height: min(calc(100dvh - 32px), 700px); max-width: 100%; }
-.ig-post .pic { position: relative; flex: none; height: 100%; aspect-ratio: 4 / 5; max-width: calc(100vw - 32px - 300px); background: #1d171b; touch-action: pan-y; }
+.ig-post .pic { position: relative; flex: none; height: min(100%, calc((100vw - 332px) * 1.25)); aspect-ratio: 4 / 5; align-self: center; background: #1d171b; touch-action: pan-y; }
 .ig-post .side { width: 340px; max-width: 40vw; flex: none; }
 .ig-post .pic .ph { width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; display: block; cursor: zoom-in; overflow: hidden; }
 .ig-post .pic .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -893,7 +892,7 @@ button.pav { cursor: zoom-in; }
 .ig-hedit .chk { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 @media (max-width: 680px) {
   .ig-post { flex-direction: column; height: auto; max-height: calc(100dvh - 32px); width: 100%; overflow: auto; }
-  .ig-post .pic { height: auto; width: 100%; max-width: none; aspect-ratio: 4 / 5; max-height: 62dvh; }
+  .ig-post .pic { height: auto; width: min(100%, calc(62dvh * .8)); margin-inline: auto; aspect-ratio: 4 / 5; }
   .ig-post .side { width: 100%; max-width: none; }
   .ig-post .cap { overflow: visible; }
   .ig-teaser .ig-strip { grid-template-columns: repeat(4, 1fr); }
@@ -1284,8 +1283,8 @@ function applyFont(key) {
 }
 async function saveSite(patch) {
   const data = { ...site, ...patch, updatedAt: Date.now() };
-  await db.doc('settings/site').set(data);
   site = data;
+  await db.doc('settings/site').set(data);
 }
 
 /* ---------- Rendering ---------- */
@@ -1746,8 +1745,9 @@ async function tlMove(dk, key, dir) {
   const list = tlAll().filter(e => tlDk(e) === dk).sort(tlCmp).map(tlKey), i = list.indexOf(key), j = i + dir;
   if (i < 0 || j < 0 || j >= list.length) return;
   [list[i], list[j]] = [list[j], list[i]];
-  try { await saveSite({ tlOrder: { ...(site.tlOrder || {}), [dk]: list } }); } catch (er) { toast(errMsg(er)); }
+  const saving = saveSite({ tlOrder: { ...(site.tlOrder || {}), [dk]: list } });
   render();
+  try { await saving; } catch (er) { toast(errMsg(er)); }
 }
 // put back only the "made on" dates from a backup file; nothing else is touched
 async function tlRestoreMade(file) {
@@ -2234,7 +2234,11 @@ async function patchPost(fn) {
   const f = igFind(), o = igPost && ownerOf(igPost.ref); if (!f || !o) return;
   const list = JSON.parse(JSON.stringify(f.list));
   const res = fn(list, f.i);
-  try { await o.save(albumPatch(igPost.wid, list)); } catch (e) { toast(errMsg(e)); return; }
+  // show it right away; the save follows
+  if (igPost.wid) o.x.worldAlbums = { ...(o.x.worldAlbums || {}), [igPost.wid]: list }; else o.x.album = list;
+  const saving = o.save(albumPatch(igPost.wid, list));
+  renderPost();
+  try { await saving; } catch (e) { toast(errMsg(e)); return; }
   return res;
 }
 async function postOp(op) {
@@ -2824,7 +2828,9 @@ function kindsBody() {
     <p class="hint" style="margin:0;color:var(--muted);font-size:13px">캐릭터가 남아 있는 종류는 지울 수 없어요. 먼저 그 캐릭터들의 종류를 바꿔 주세요.</p>`;
 }
 async function kindsOp(fn) {
-  try { await fn(); } catch (e) { toast(errMsg(e)); }
+  const saving = fn();
+  renderSheet(); render();
+  try { await saving; } catch (e) { toast(errMsg(e)); }
   renderSheet(); render();
 }
 function openEdit(type, id) {
@@ -3036,7 +3042,7 @@ const POS_TABS = {
   wcover: [['', '세계관 페이지', '21/8', false, '세계관을 열었을 때 맨 위에 보이는 사진이에요.'], ['c', '목록 카드', '16/9', false, '세계관 목록 카드에 보이는 사진이에요.']],
   album: [['', '게시물', '4/5', false, '사진을 눌러 열었을 때 보이는 모습이에요.'], ['t', '격자', '1/1', false, '앨범 격자와 프로필 미리보기에 보이는 모습이에요.']],
   ighead: [['t', '앨범 헤더', '1/1', true, '앨범 맨 위 동그란 사진이에요.']],
-  bday: [['c', '달력 칸', '1/1', false, '생일 날짜 칸을 꽉 채우는 사진이에요.']],
+  bday: [['c', '달력 칸', '1/1.08', false, '생일 날짜 칸을 꽉 채우는 사진이에요.']],
   pcover: [['', '프롬프트 페이지', '2/1', false, '프롬프트를 열었을 때 맨 위에 보이는 사진이에요.'], ['c', '목록 카드', '2/1', false, '프롬프트 목록 카드에 보이는 사진이에요.']],
   mag: [['', '잡지 표지', '3/4', false, '잡지 표지에 보이는 사진이에요. 위쪽에 잡지 이름이 올라가요.']],
   shot: [['', '화보', '2/3', false, '화보 페이지에 보이는 세로 사진이에요.']],
@@ -3062,6 +3068,8 @@ function openPosTool(ref, tabsKey, done) {
   const paint = () => {
     const c = P[mode], tab = tabs.find(t => t[0] === mode);
     frame.style.aspectRatio = tab[2];
+    // keep the real shape: a tall frame shrinks its width instead of being squashed by the height cap
+    frame.style.width = tab[3] ? '' : `min(100%, calc(60vh * (${tab[2]})))`;
     frame.classList.toggle('round', tab[3]);
     im.style.cssText = frameStyle(c) || 'object-position:50% 50%';
     zoom.value = c.z; zl.textContent = `${c.z.toFixed(1)}배`;
@@ -3573,6 +3581,15 @@ function makeDb() {
     loadedOnce = true;
     new Set([...Object.keys(cache), ...listeners.map(l => l.c)]).forEach(emit);
   }
+  // saves to the same document run one after another; the screen is only refreshed after the last one,
+  // so quick repeated clicks (reordering) don't flash back to an older state in between
+  const queue = new Map(), pending = new Map();
+  function enqueue(key, fn) {
+    pending.set(key, (pending.get(key) || 0) + 1);
+    const run = (queue.get(key) || Promise.resolve()).catch(() => {}).then(fn).finally(() => { const n = pending.get(key) - 1; n ? pending.set(key, n) : pending.delete(key); });
+    queue.set(key, run);
+    return run;
+  }
   // patch: for update() the fields to merge; for set() null, and the whole new document is in data
   async function write(c, id, data, patch) {
     const key = c + '/' + id, base = C(c).get(id) || {};
@@ -3586,15 +3603,15 @@ function makeDb() {
     const { data: saved, error } = await sb.from('items').upsert({ user_id: uid, coll: c, id, data: out, updated_at: new Date().toISOString() }).select('updated_at').single();
     if (error) throw dbError(error);
     seen.set(key, saved?.updated_at);
-    C(c).set(id, out); emit(c);
+    C(c).set(id, out); if ((pending.get(key) || 0) <= 1) emit(c);
     if (merged && c !== 'settings') toast('다른 기기에서 바뀐 내용을 지키면서 저장했어요');
   }
   const listen = (c, id, cb) => { const l = { c, id, cb }; listeners.push(l); if (loadedOnce) cb(id ? snapDoc(c, id) : snapColl(c)); return () => listeners.splice(listeners.indexOf(l), 1); };
   const ref = (c, id) => ({
     id, path: `${c}/${id}`,
     get: async () => snapDoc(c, id),
-    set: d => write(c, id, JSON.parse(JSON.stringify(d))),
-    async update(p) { const cur = C(c).get(id); if (!cur) throw { code: 'invalid_argument', message: 'missing document' }; p = JSON.parse(JSON.stringify(p)); return write(c, id, merge(cur, p), p); },
+    set: d => { d = JSON.parse(JSON.stringify(d)); return enqueue(c + '/' + id, () => write(c, id, d)); },
+    update(p) { p = JSON.parse(JSON.stringify(p)); return enqueue(c + '/' + id, () => { const cur = C(c).get(id); if (!cur) throw { code: 'invalid_argument', message: 'missing document' }; return write(c, id, merge(cur, p), p); }); },
     async delete() { const { error } = await sb.from('items').delete().match({ coll: c, id }); if (error) throw dbError(error); C(c).delete(id); seen.delete(c + '/' + id); emit(c); },
     onSnapshot: (cb, err) => listen(c, id, cb),
   });
