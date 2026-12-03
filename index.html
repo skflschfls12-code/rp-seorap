@@ -282,7 +282,7 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tle.R { left: calc(50% + 28px); }
 .tldot { position: absolute; top: 26px; width: 13px; height: 13px; border-radius: 50%; }
 .tle.L .tldot { right: -34.5px; } .tle.R .tldot { left: -34.5px; }
-.tle .tld { font: 13px "Orbit", var(--f-body); color: var(--muted); letter-spacing: .04em; }
+.tle .tld { font-family: var(--f-body); font-size: 13px; color: var(--muted); letter-spacing: 0; }
 .tle h4 { margin: 3px 0 0; font-family: var(--f-body); font-weight: 600; font-size: 18px; line-height: 1.4; color: var(--fg); letter-spacing: -.02em; }
 .tle:hover h4 { text-decoration: underline; text-decoration-color: var(--line, #E6D3DA); text-underline-offset: 4px; }
 .tle.L h4 .tlav { margin: 0 0 0 7px; float: none; }
@@ -1918,11 +1918,12 @@ function tlLayout() {
   const box = document.querySelector('.tlc2'); if (!box) return;
   const one = box.clientWidth < 640; box.classList.toggle('one', one);
   if (one) { for (const el of box.children) el.style.top = ''; box.style.height = ''; return; }
-  const bot = { L: 0, R: 0 }; let prev = null;
+  // an entry's text never starts before the previous entry's text has ended, so it reads top to bottom
+  const bot = { L: 0, R: 0 }; let next = 0;
   for (const el of box.children) {
-    if (el.classList.contains('tlmo')) { const y = Math.max(bot.L, bot.R) + (prev === null ? 0 : 6); el.style.top = y + 'px'; bot.L = bot.R = y + el.offsetHeight + 12; prev = y; continue; }
-    const s = el.classList.contains('L') ? 'L' : 'R', y = Math.max(bot[s], prev === null ? 0 : prev + 44);
-    el.style.top = y + 'px'; bot[s] = y + el.offsetHeight + 30; prev = y;
+    if (el.classList.contains('tlmo')) { const y = Math.max(bot.L, bot.R, next) + (next ? 6 : 0); el.style.top = y + 'px'; bot.L = bot.R = next = y + el.offsetHeight + 12; continue; }
+    const s = el.classList.contains('L') ? 'L' : 'R', y = Math.max(bot[s], next), ph = el.querySelector('.tlp');
+    el.style.top = y + 'px'; bot[s] = y + el.offsetHeight + 30; next = y + el.offsetHeight - (ph ? ph.offsetHeight + 10 : 0) + 22;
   }
   box.style.height = Math.max(bot.L, bot.R) + 'px';
 }
@@ -1947,7 +1948,7 @@ function timelineHtml() {
   let side = 0;
   const item = e => { const cd = tlColor(e.kind)[1], ph = e.ph, s = side++ % 2 ? 'R' : 'L';
     const mv = canWrite && !e.grp && dayN[tlDk(e)] > 1 ? `<span class="tlmv"><button data-tlmv="${tlDk(e)}|${esc(tlKey(e))}|-1" aria-label="위로">↑</button><button data-tlmv="${tlDk(e)}|${esc(tlKey(e))}|1" aria-label="아래로">↓</button></span>` : '';
-    const date = `${String(tlYear).slice(2)}. ${String(e.m).padStart(2, '0')}.${e.d ? ' ' + String(e.d).padStart(2, '0') : ''}`;
+    const date = e.d ? `${e.m}.${String(e.d).padStart(2, '0')}` : `${e.m}월`;
     return `<div class="tle ${s}" ${e.grp ? '' : e.open + ' tabindex="0"'}><span class="tldot" style="background:${cd}"></span>${mv}
       <div class="tld">${e.m ? date + ' · ' : ''}${esc(e.kind)}</div>
       ${e.grp ? `<div class="tlfaces">${e.grp.map(face).join('')}</div>` : `<h4>${e.av ? `<span class="tlav">${avHtml(e.av, e.title)}</span>` : ''}${esc(e.title)}</h4>`}
