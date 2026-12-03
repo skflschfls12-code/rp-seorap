@@ -249,6 +249,56 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .mlist { display: flex; flex-direction: column; gap: 6px; margin: 0; }
 .mli { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 6px 10px; border: 1.2px solid var(--line, #E6D3DA); border-radius: 10px; background: var(--win); }
 .mli:hover { background: var(--mint); }
+.tlwin > .wbody { padding: 18px clamp(14px, 3vw, 30px) 22px; }
+.tlav { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; border: 1.2px solid var(--ink); vertical-align: -6px; margin-right: 7px; font-size: 11px; }
+.tlav img { width: 100%; height: 100%; object-fit: cover; }
+.tlyears { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
+.tly { font: 400 17px "Diphylleia", var(--f-display); color: var(--muted); background: none; border: 1.2px solid transparent; border-radius: 999px; padding: 2px 14px; }
+.tly:hover { color: var(--fg); }
+.tly[aria-pressed="true"] { color: var(--fg); border-color: var(--ink); background: var(--blue); }
+.tlsum { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
+.tlsum b { font: 400 15px "Orbit", var(--f-body); color: var(--fg); margin-right: 3px; }
+.tlf { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
+.tlc { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; color: var(--fg); background: var(--win); border: 1.2px solid var(--line, #E6D3DA); border-radius: 999px; padding: 2px 11px; }
+.tlc[aria-pressed="true"] { border-color: var(--ink); }
+.tlc[aria-pressed="false"] { color: var(--muted); }
+.tlc i, .tlk i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.tlm { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 0 22px; position: relative; }
+.tlm::before { content: ""; position: absolute; left: 96px; top: 0; bottom: 0; border-left: 1.5px dashed var(--line, #E6D3DA); }
+.tlm:last-of-type::before { bottom: auto; height: 24px; }
+.tlml { text-align: right; }
+.tlml b { display: block; font: 400 24px/1.1 "Diphylleia", var(--f-display); color: var(--fg); }
+.tlml small { font: 11px "Orbit", var(--f-body); color: var(--muted); letter-spacing: .1em; }
+.tlis { display: flex; flex-direction: column; gap: 12px; padding: 0 0 28px 16px; }
+.tli { position: relative; border: 1.2px solid var(--line, #E6D3DA); border-radius: 12px; padding: 11px 14px; background: var(--win); cursor: pointer; }
+.tli::before { content: ""; position: absolute; left: -22px; top: 17px; width: 11px; height: 11px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); }
+.tli:hover { border-color: var(--ink); }
+.tlt { display: flex; align-items: center; gap: 8px; }
+.tld { font: 12px "Orbit", var(--f-body); color: var(--muted); }
+.tlk { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--fg); border-radius: 999px; padding: 0 9px; }
+.tli h4 { margin: 4px 0 1px; font-family: var(--f-body); font-weight: 600; font-size: 15px; color: var(--fg); }
+.tli p { margin: 0; font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tlw { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tlw > span { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--fg); border: 1px solid var(--line, #E6D3DA); border-radius: 999px; padding: 2px 10px 2px 2px; }
+.tlw .av { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; border: 1.2px solid var(--ink); display: grid; place-items: center; font-size: 11px; }
+.tlw .av img { width: 100%; height: 100%; object-fit: cover; }
+.tlp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; max-width: 540px; }
+.tlp.one { grid-template-columns: minmax(0, 300px); }
+.tlp > button { padding: 0; border: 1px solid var(--line, #E6D3DA); border-radius: 8px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--bg); }
+.tlp.one > button { aspect-ratio: 4 / 3; }
+.tlp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tlp .more { font: 14px "Orbit", var(--f-body); color: var(--fg); background: var(--blue); }
+@media (max-width: 600px) {
+  .tlm { grid-template-columns: minmax(0, 1fr); }
+  .tlm::before { left: 6px; top: 34px; }
+  .tlml { text-align: left; display: flex; align-items: baseline; gap: 8px; padding-bottom: 8px; }
+  .tlis { padding-left: 22px; }
+  .tli::before { left: -21px; }
+  .tlsum { margin-left: 0; width: 100%; }
+  .tlp { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tlp > button:nth-child(4) { display: none; }
+}
+.chip .kdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
 .mrow { position: relative; } .mrow:has(.mtools[open]) { z-index: 30; }
 .mrow .mli { padding-right: 42px; }
 .mtools { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
@@ -1034,10 +1084,14 @@ const TYPES = {
   worlds:     { label: '세계관', en: 'WORLDS', sub: '설정과 이미지', add: '세계관 만들기', color: 'blue', file: 'WORLD' },
   prompts:    { label: '프롬프트', en: 'PROMPTS', sub: '자주 쓰는 문구', add: '프롬프트 추가', color: 'yellow', file: 'MEMO.txt' },
   events:     { label: '달력', en: 'CALENDAR', sub: '생일 · 기념일', add: '일정 추가', color: 'mint', file: 'EVENT' },
+  timeline:   { label: '타임라인', en: 'TIMELINE', sub: '해마다 있었던 일', add: '기록 추가', color: 'blue', file: 'LOG' },
   advents:    { label: '어드벤트', en: 'ADVENT CALENDAR', sub: '하루에 하나씩 열기', add: '캘린더 만들기', color: 'pink', file: 'ADVENT' },
   shoots:     { label: '화보', en: 'PHOTO SHOOT', sub: '같은 테마로 모아보기', add: '화보 만들기', color: 'pink', file: 'SHOOT' },
   awards:     { label: '명예의 전당', en: 'HALL OF FAME', sub: '내가 매기는 순위', add: '상 만들기', color: 'yellow', file: 'AWARD' },
 };
+// drawers kept in the data (and backups) but no longer shown in the menu
+const HIDDEN_TYPES = new Set(['advents']);
+const shownTypes = () => Object.keys(TYPES).filter(k => !HIDDEN_TYPES.has(k));
 const COLOR = { pink: ['var(--pink)', 'var(--pink-d)'], mint: ['var(--mint)', 'var(--mint-d)'], blue: ['var(--blue)', 'var(--blue-d)'], yellow: ['var(--yellow)', 'var(--yellow-d)'] };
 const GLYPH = {
   characters: '<path d="M16 21.5s-5-3-5-6.2c0-1.8 1.4-3 2.9-3 1 0 1.7.5 2.1 1.2.4-.7 1.1-1.2 2.1-1.2 1.5 0 2.9 1.2 2.9 3 0 3.2-5 6.2-5 6.2z" fill="var(--pink-d)"/>',
@@ -1045,6 +1099,7 @@ const GLYPH = {
   worlds: '<path d="M16 10.5l1.7 3.6 3.9.5-2.9 2.7.8 3.9-3.5-1.9-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z" fill="var(--blue-d)"/>',
   events: '<rect x="10" y="11" width="12" height="11" rx="1.5" fill="#fff" stroke="var(--ink)" stroke-width="1.1"/><path d="M10 14.5h12M13 9.6v2.6M19 9.6v2.6" stroke="var(--ink)" stroke-width="1.1" stroke-linecap="round"/><path d="M16 20.4s-2.6-1.6-2.6-3.2c0-.9.7-1.5 1.4-1.5.6 0 .9.3 1.2.7.3-.4.6-.7 1.2-.7.7 0 1.4.6 1.4 1.5 0 1.6-2.6 3.2-2.6 3.2z" fill="var(--mint-d)"/>',
   advents: '<rect x="10" y="11" width="12" height="11" rx="1.5" fill="#fff" stroke="var(--ink)" stroke-width="1.1"/><path d="M10 14.5h12M13 9.6v2.6M19 9.6v2.6" stroke="var(--ink)" stroke-width="1.1" stroke-linecap="round"/><path d="M16 16.2l.8 1.6 1.7.2-1.3 1.1.4 1.7-1.6-.9-1.6.9.4-1.7-1.3-1.1 1.7-.2z" fill="var(--pink-d)"/>',
+  timeline: '<path d="M13 10v12" stroke="var(--ink)" stroke-width="1.1" stroke-linecap="round"/><circle cx="13" cy="11.5" r="1.6" fill="var(--blue-d)" stroke="var(--ink)" stroke-width=".9"/><circle cx="13" cy="16" r="1.6" fill="#fff" stroke="var(--ink)" stroke-width=".9"/><circle cx="13" cy="20.5" r="1.6" fill="var(--pink-d)" stroke="var(--ink)" stroke-width=".9"/><path d="M16 11.5h5M16 16h4M16 20.5h5" stroke="var(--ink)" stroke-width="1.1" stroke-linecap="round"/>',
   shoots: '<rect x="10" y="12.5" width="12" height="9" rx="1.6" fill="#fff" stroke="var(--ink)" stroke-width="1.1"/><path d="M13.5 12.5l1-1.6h3l1 1.6" fill="#fff" stroke="var(--ink)" stroke-width="1.1" stroke-linejoin="round"/><circle cx="16" cy="17" r="2.4" fill="var(--pink-d)"/>',
   awards: '<path d="M12 11h8v3.2a4 4 0 0 1-8 0z" fill="#F7D774" stroke="var(--ink)" stroke-width="1.1"/><path d="M12 12.2h-1.6a1.6 1.6 0 0 0 1.8 2.6M20 12.2h1.6a1.6 1.6 0 0 1-1.8 2.6" fill="none" stroke="var(--ink)" stroke-width="1"/><path d="M16 18.2v1.8M13.6 21.4h4.8" stroke="var(--ink)" stroke-width="1.2" stroke-linecap="round"/>',
   prompts: '<path d="M10.5 16c0-2 2.3-2.4 3.6-.9L16 17l1.9-1.9c1.3-1.5 3.6-1.1 3.6.9s-2.3 2.4-3.6.9L16 15l-1.9 1.9c-1.3 1.5-3.6 1.1-3.6-.9z" fill="var(--yellow-d)"/><circle cx="16" cy="16" r="1.4" fill="var(--yellow-d)"/>',
@@ -1064,8 +1119,8 @@ const ICO = {
 const winbar = (title, extra = '') => `<div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span class="wt">${title}</span>${extra}<span class="wbtns" aria-hidden="true"><span>♡</span><span>✕</span></span></div>`;
 
 const PROMPT_CATS = ['시스템 프롬프트', '첫 메시지', '페르소나', 'OOC · 지시문', '이미지 생성', '기타'];
-const S = { characters: [], scenes: [], worlds: [], prompts: [], events: [], advents: [], shoots: [], awards: [] };
-const loaded = { characters: false, scenes: false, worlds: false, prompts: false, events: false, advents: false, shoots: false, awards: false };
+const S = { characters: [], scenes: [], worlds: [], prompts: [], events: [], timeline: [], advents: [], shoots: [], awards: [] };
+const loaded = { characters: false, scenes: false, worlds: false, prompts: false, events: false, timeline: false, advents: false, shoots: false, awards: false };
 let db = null, assets = null, user = null, canWrite = true, status = 'connecting';
 let view = 'characters', query = '', filter = { tag: null, sub: 'all' };
 let site = {}, coverEdit = null, coverDrag = null, coverArmed = null;
@@ -1256,7 +1311,7 @@ function bodyHtml() {
   if (status === 'offline') html += alertWin(`저장소에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.${loadError ? `<br><small style="color:var(--muted)">오류 내용: ${esc(loadError)}</small>` : ''}`);
   else if (status === 'connecting') html += alertWin('서랍을 여는 중이에요… 잠시만요!', 'LOADING');
   else if (!canWrite) html += alertWin('보기 전용이에요. 이 서랍장의 주인만 내용을 바꿀 수 있어요.', 'NOTICE');
-  html += query ? renderSearch() : view === 'events' ? monthHtml() : renderFilters() + renderList();
+  html += query ? renderSearch() : view === 'events' ? monthHtml() : view === 'timeline' ? timelineHtml() : renderFilters() + renderList();
   return html + '<div class="bottomdeco" aria-hidden="true"></div>';
 }
 function alertWin(msg, title = 'ERROR') {
@@ -1264,10 +1319,10 @@ function alertWin(msg, title = 'ERROR') {
 }
 function renderNav() {
   const cur = k => k === view && !query;
-  $('#nav').innerHTML = Object.entries(TYPES).map(([k, T]) =>
+  $('#nav').innerHTML = shownTypes().map(k => [k, TYPES[k]]).map(([k, T]) =>
     `<button class="fold" data-nav="${k}" aria-current="${cur(k)}">${folder(k)}<span class="lb">${T.label}</span><span class="ct">${S[k].length}</span><span class="sub">${T.sub}</span></button>`).join('');
-  $('#strip').innerHTML = Object.keys(TYPES).map(k => `<span class="mini" aria-current="${cur(k)}">${folder(k)}</span>`).join('') + '<span class="vt">MENU ▸</span>';
-  const total = Object.values(S).reduce((n, l) => n + l.length, 0);
+  $('#strip').innerHTML = shownTypes().map(k => `<span class="mini" aria-current="${cur(k)}">${folder(k)}</span>`).join('') + '<span class="vt">MENU ▸</span>';
+  const total = shownTypes().reduce((n, k) => n + S[k].length, 0);
   $('#railFoot').innerHTML = status === 'ok' ? `지금까지 <b>${total}</b>개를 모았어요<div class="hearts" style="margin-top:4px;color:var(--mint-d)">♡♡♡♡♡♡♡♡♡♡♡♡</div>${thumbJob ? `<div style="font-size:12px;margin-top:6px">${esc(thumbJob)}</div>` : ''}<div class="statusbtns"><button class="btn sm" data-act="backup" ${backingUp ? 'disabled' : ''}>${backingUp ? esc(backingUp) : '⬇ 백업 내려받기'}</button><label class="btn sm filebtn">⬆ 백업 불러오기<input type="file" accept=".zip,application/zip" data-restore="1"></label><button class="btn sm ghost" data-act="logout">로그아웃</button></div>` : '연결 중…';
 }
 function subFilters() {
@@ -1351,6 +1406,7 @@ function cardFor(type, x) {
       <div class="row"><div class="tags"><span class="lbl-box">IMG ${(x.gallery || []).length + (x.cover ? 1 : 0)}</span><span class="lbl-box">CHARA ${n}</span>${(x.cast || []).length ? `<span class="lbl-box">CAST ${x.cast.length}</span>` : ''}<span class="lbl-box">NOTE ${(x.sections || []).length}</span></div>${exPill(x)}</div></div></button>`;
   }
   if (type === 'events') return `<button class="win card c-mint" ${open}>${winbar(`${EV_MARK[x.kind] || '♥'} EVENT`)}<div class="wbody"><h3>${star}${esc(x.title || '')}</h3><p class="desc">${String(x.year || '').trim() ? esc(x.year) + '년 ' : '매년 '}${esc(x.month)}월 ${esc(x.day)}일</p></div></button>`;
+  if (type === 'timeline') return `<button class="win card c-blue" ${open}>${winbar('✦ TIMELINE')}<div class="wbody"><h3>${star}${esc(x.title || '')}</h3><p class="desc">${esc(tlWhen(x))}${x.kind ? ' · ' + esc(x.kind) : ''}</p></div></button>`;
   if (type === 'advents') {
     const filled = Object.values(x.days || {}).filter(g => g?.img).length, open = (x.opened || []).length;
     return `<button class="win card c-pink advcard" data-open="advents:${x.id}">${winbar('🎄 ADVENT')}<div class="wbody">
@@ -1400,6 +1456,7 @@ function emptyFor(t) {
     scenes: ['저장한 장면이 없어요', '채팅하다 좋았던 부분을 그대로 붙여넣으세요. “이름: 대사” 형식은 말풍선으로, *별표*는 지문으로 보여줘요.'],
     worlds: ['세계관을 만들어 보세요', '대표 이미지와 갤러리, 지역·세력·역사 같은 설정 항목을 자유롭게 추가할 수 있어요.'],
     events: ['', ''],
+    timeline: ['', ''],
     advents: ['아직 캘린더가 없어요', '12월 1일부터 크리스마스까지, 날짜마다 그림을 하나씩 넣어 두면 그날이 됐을 때 문을 열 수 있어요.'],
     shoots: ['아직 화보가 없어요', '「2026 크리스마스」처럼 테마를 하나 만들고, 같은 분위기로 뽑은 캐릭터들 이미지를 한곳에 모아 보세요.'],
     awards: ['아직 상이 없어요', '「올해의 최애」, 「미모 부문」처럼 상을 만들고 내 캐릭터와 등장인물에게 순위를 매겨 보세요.'],
@@ -1414,7 +1471,7 @@ function textOf(type, x) {
 function renderSearch() {
   const q = query.toLowerCase().trim();
   let out = '', hits = 0;
-  for (const t of Object.keys(TYPES)) {
+  for (const t of shownTypes()) {
     const list = sorted(S[t].filter(x => textOf(t, x).includes(q)), t);
     if (!list.length) continue;
     hits += list.length;
@@ -1648,6 +1705,53 @@ function monthHtml() {
     <div class="mhead"><button class="btn sm" data-calmv="-1" aria-label="이전 달">‹</button><h3><small>${y}</small>${mo + 1}월</h3><button class="btn sm" data-calmv="1" aria-label="다음 달">›</button>${y !== now.getFullYear() || mo !== now.getMonth() ? '<button class="btn sm ghost" data-calmv="0">오늘</button>' : ''}</div>
     <div class="mbody"><div class="mgrid">${['일', '월', '화', '수', '목', '금', '토'].map((w, i) => `<div class="mw ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</div>`).join('')}${cells.join('')}</div>
     <aside class="mside"><h4>${mo + 1}월의 일정 <small>${items.length}</small></h4>${list}</aside></div><p class="mhint">🎂 생일은 캐릭터 프로필의 생일(예: 3월 14일)에서 자동으로 나와요.${canWrite ? ' 생일 사진은 목록의 카메라를 눌러 해마다 따로 바꿀 수 있어요. 날짜 빈 곳을 누르면 그날로 일정을 추가해요.' : ''}</p></div></div>`;
+}
+/* ---------- Timeline: my own entries + characters / worlds / scenes placed by the day they were made ---------- */
+let tlYear = null;
+const TL_AUTO = { '새 캐릭터': ['var(--mint)', 'var(--mint-d)'], '세계관': ['var(--blue)', 'var(--blue-d)'], '명장면': ['#EEE4F1', '#9C7FB0'] };
+const TL_PAL = [['var(--pink)', 'var(--pink-d)'], ['var(--yellow)', 'var(--yellow-d)'], ['#F7E3D8', '#C98B6B'], ['#EEE4F1', '#9C7FB0'], ['#DCEFF0', '#4E9AA0'], ['#F1E6DF', '#A07E68']];
+// my categories, in the order they were first used
+function tlKinds() { const seen = []; for (const x of [...S.timeline].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))) { const k = (x.kind || '').trim(); if (k && !seen.includes(k) && !TL_AUTO[k]) seen.push(k); } return seen; }
+const tlColor = k => TL_AUTO[k] || TL_PAL[Math.max(0, tlKinds().indexOf(k)) % TL_PAL.length];
+const tlWhen = x => [x.year && x.year + '년', x.month && x.month + '월', x.day && x.day + '일'].filter(Boolean).join(' ') || '날짜 없음';
+// "2025.4.10", "2025-04", "2025년 4월" → [y, m, d]; "-" hides it from the timeline
+function tlDateOf(x) {
+  const t = String(x.madeAt || '').trim();
+  if (t === '-') return null;
+  const m = t.match(/(\d{4})(?:\D+(\d{1,2}))?(?:\D+(\d{1,2}))?/);
+  if (m) return [+m[1], m[2] ? +m[2] : 0, m[3] ? +m[3] : 0];
+  if (!x.createdAt) return null;
+  const d = new Date(x.createdAt); return [d.getFullYear(), d.getMonth() + 1, d.getDate()];
+}
+function tlAll() {
+  const out = [];
+  for (const x of S.timeline) out.push({ y: +x.year || 0, m: +x.month || 0, d: +x.day || 0, kind: (x.kind || '').trim() || '기록', title: x.title || '', note: x.note, open: `data-open="timeline:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: (x.gallery || []).filter(g => g?.id) });
+  for (const c of S.characters) { const d = tlDateOf(c); if (d) out.push({ y: d[0], m: d[1], d: d[2], kind: '새 캐릭터', auto: 1, title: c.name || '', note: c.tagline, open: `data-open="characters:${c.id}"`, who: [], av: c.avatar, ph: [] }); }
+  for (const w of S.worlds) { const d = tlDateOf(w); if (d) out.push({ y: d[0], m: d[1], d: d[2], kind: '세계관', auto: 1, title: w.name || '', note: w.summary, open: `data-open="worlds:${w.id}"`, who: [], ph: w.cover ? [w.cover] : [] }); }
+  for (const x of S.scenes) { const m = String(x.date || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) out.push({ y: +m[1], m: +m[2], d: +m[3], kind: '명장면', auto: 1, title: x.title || '', note: '', open: `data-open="scenes:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: [] }); }
+  return out.filter(e => e.y);
+}
+let tlHide = new Set(); try { tlHide = new Set(JSON.parse(localStorage.getItem('rp-tlhide') || '[]')); } catch {}
+function timelineHtml() {
+  const all = tlAll(), now = new Date().getFullYear();
+  const years = [...new Set([now, ...all.map(e => e.y)])].sort((a, b) => b - a);
+  if (!tlYear || !years.includes(tlYear)) tlYear = all.some(e => e.y === now) || !all.length ? now : years[0];
+  const L = all.filter(e => e.y === tlYear), kinds = [...new Set(L.map(e => e.kind))].sort((a, b) => !!TL_AUTO[a] - !!TL_AUTO[b]);
+  const vis = L.filter(e => !tlHide.has(e.kind)).sort((a, b) => (a.m || 13) - (b.m || 13) || a.d - b.d);
+  const months = [...new Set(vis.map(e => e.m))];
+  const nPh = L.reduce((n, e) => n + (e.auto ? 0 : e.ph.length), 0);
+  const item = e => { const [cb, cd] = tlColor(e.kind), ph = e.ph.slice(0, 4);
+    return `<div class="tli" ${e.open} style="--c:${cd}"><div class="tlt"><span class="tld">${e.m ? (e.d ? e.m + '.' + String(e.d).padStart(2, '0') : e.m + '월') : ''}</span><span class="tlk" style="background:${cb}"><i style="background:${cd}"></i>${esc(e.kind)}</span></div>
+      <h4>${e.av ? `<span class="tlav">${avHtml(e.av, e.title)}</span>` : ''}${esc(e.title)}</h4>${e.note ? `<p>${esc(String(e.note).split('\n')[0])}</p>` : ''}
+      ${e.who.length ? `<div class="tlw">${e.who.map(c => `<span><span class="av">${avHtml(c.avatar, c.name)}</span>${esc(c.name)}</span>`).join('')}</div>` : ''}
+      ${ph.length ? `<div class="tlp ${ph.length === 1 ? 'one' : ''}">${ph.map((g, i) => i === 3 && e.ph.length > 4 ? `<button data-open="${e.open.slice(11, -1)}" class="more">+${e.ph.length - 3}</button>` : `<button data-group="tlg-${esc(e.open)}" data-lightbox="${img(g)}" data-cap="${esc(g.caption || '')}" aria-label="크게 보기"><img src="${imgS(g)}" style="${posT(g)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>`; };
+  return `<div class="win c-blue tlwin">${winbar(`TIMELINE · ${tlYear}`)}<div class="wbody">
+    <div class="tlyears">${years.map(y => `<button class="tly" data-tly="${y}" aria-pressed="${y === tlYear}">${y}</button>`).join('')}
+      <div class="tlsum">${kinds.map(k => `<span><b>${L.filter(e => e.kind === k).length}</b>${esc(k)}</span>`).join('')}${nPh ? `<span><b>${nPh}</b>사진</span>` : ''}</div></div>
+    ${kinds.length ? `<div class="tlf">${kinds.map(k => `<button class="tlc" data-tlk="${esc(k)}" aria-pressed="${!tlHide.has(k)}"><i style="background:${tlHide.has(k) ? 'var(--line, #E6D3DA)' : tlColor(k)[1]}"></i>${esc(k)}</button>`).join('')}</div>` : ''}
+    ${months.length ? months.map(m => `<section class="tlm"><div class="tlml"><b>${m ? m + '월' : '언젠가'}</b><small>${tlYear}</small></div><div class="tlis">${vis.filter(e => e.m === m).map(item).join('')}</div></section>`).join('')
+      : `<p class="mnone">${L.length ? '고른 분류에 맞는 기록이 없어요.' : `${tlYear}년엔 아직 기록이 없어요.${canWrite ? ' ‘기록 추가’로 캐챗이나 그때 있었던 일을 적어 보세요.' : ''}`}</p>`}
+    <p class="mhint">캐릭터 · 세계관은 만든 날, 명장면은 저장한 날짜로 자동으로 들어가요. 만든 날은 각 편집 화면의 ‘타임라인에 나올 만든 날’에서 고칠 수 있어요.</p></div></div>`;
 }
 /* ---------- Advent calendar: days = { 1..25: { img, ref, msg } }, opened = [day numbers] ---------- */
 // scattered order and sizes: s 1x1, w wide, t tall, b big
@@ -2337,6 +2441,13 @@ function viewBody(type, x) {
   }
   if (type === 'awards') return awardView(x);
   if (type === 'advents') return advView(x);
+  if (type === 'timeline') {
+    const cs = (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph = (x.gallery || []).filter(g => g?.id);
+    return `<div class="awardhead"><span class="lbl-box fill">${esc(x.kind || '기록')}</span><h2>${x.fav ? '<span class="star">★</span>' : ''}${esc(x.title || '')}</h2><p class="prose">${esc(tlWhen(x))}</p>
+      ${cs.length ? `<div class="links" style="justify-content:center">${cs.map(c => `<button class="link-chip" data-open="characters:${c.id}"><span class="av">${avHtml(c.avatar, c.name)}</span>${esc(c.name)}</button>`).join('')}</div>` : ''}</div>
+      ${ph.length ? `<div class="shootgrid">${ph.map(g => `<figure><button class="sph" data-group="tl-${x.id}" data-lightbox="${img(g)}" data-cap="${esc(g.caption || '')}" aria-label="크게 보기"><img src="${img(g)}" style="${pos(g)}" alt="" loading="lazy"></button>${g.caption ? `<figcaption><small>${esc(g.caption)}</small></figcaption>` : ''}</figure>`).join('')}</div>` : ''}
+      ${x.note ? section('NOTE · 메모', x.note, 'mint') : ''}`;
+  }
   if (type === 'events') { const a = x.ref && accountOf(x.ref);
     return `<div class="awardhead"><span class="lbl-box fill">${EV_MARK[x.kind] || '♥'} ${esc(x.kind || '기념일')}</span><h2>${x.fav ? '<span class="star">★</span>' : ''}${esc(x.title || '')}</h2><p class="prose">${String(x.year || '').trim() ? esc(x.year) + '년 ' : '매년 '}${esc(x.month)}월 ${esc(x.day)}일</p>
       ${a ? `<div class="links" style="justify-content:center"><button class="link-chip" ${openAttr(x.ref)}><span class="av">${avHtml(a.avatar, a.name)}</span>${esc(a.name)}</button></div>` : ''}</div>
@@ -2365,6 +2476,7 @@ const FIELDS = {
     { k: 'tagline', t: 'text', l: '한 줄 소개', ph: '예: 비 오는 날만 문을 여는 골동품점 주인' },
     { row: [{ k: 'birthday', t: 'text', l: '생일', ph: '예: 3월 14일' }, { k: 'gender', t: 'text', l: '성별', ph: '예: 여성, 남성, 무성, 비공개' }] },
     { k: 'bdayImg', t: 'image', l: '생일 달력 기본 사진 (비워두면 프로필 사진 · 해마다 다르게는 달력에서)' },
+    { k: 'madeAt', t: 'text', l: '타임라인에 나올 만든 날', ph: '예: 2025.4.10 또는 2025.4 · 비우면 처음 저장한 날', hint: '<p class="hint">타임라인에서 빼고 싶으면 - 만 적어 두세요.</p>' },
     { k: 'worldIds', t: 'worlds', l: '세계관 (여러 개 고를 수 있어요)' },
     { k: 'rels', t: 'rels', l: '관계' },
     { k: 'songs', t: 'songs', l: '테마곡' },
@@ -2388,7 +2500,7 @@ const FIELDS = {
   ],
   worlds: [
     { k: 'cover', t: 'image', l: '대표 이미지', wide: 1 },
-    { k: 'name', t: 'text', l: '세계 이름', req: 1 },
+    { row: [{ k: 'name', t: 'text', l: '세계 이름', req: 1 }, { k: 'madeAt', t: 'text', l: '타임라인에 나올 만든 날', ph: '예: 2025.4 · 비우면 처음 저장한 날 · 빼려면 -' }] },
     { k: 'summary', t: 'area', l: '한눈에 보는 소개' },
     { k: 'sections', t: 'sections', l: '설정 항목' },
     { k: 'gallery', t: 'gallery', l: '갤러리' },
@@ -2412,6 +2524,14 @@ FIELDS.events = [
   { k: 'kind', t: 'select', l: '종류', opts: [['기념일', '♥ 기념일'], ['이벤트', '✦ 이벤트'], ['기타', '· 기타']] },
   { k: 'ref', t: 'select', l: '관련 캐릭터', get opts() { return [['', '없음'], ...accounts().map(a => [a.ref, a.name + (a.sub ? ' · ' + a.sub : '')])]; } },
   { k: 'calImg', t: 'image', l: '달력 칸 사진 (넣으면 그날 칸이 이 사진으로 채워져요)' },
+  { k: 'note', t: 'area', l: '메모' },
+];
+FIELDS.timeline = [
+  { k: 'title', t: 'text', l: '무슨 일이었는지', req: 1, ph: '예: 녹스랑 새해 첫 캐챗, 캐챗 100회 달성' },
+  { row: [{ k: 'year', t: 'text', l: '연도', ph: '예: 2026' }, { k: 'month', t: 'select', l: '월', opts: [['', '모름'], ...MONTH_OPTS] }, { k: 'day', t: 'select', l: '일', opts: [['', '—'], ...DAY_OPTS] }] },
+  { k: 'kind', t: 'tlkind', l: '분류' },
+  { k: 'characterIds', t: 'chars', l: '관련 캐릭터' },
+  { k: 'gallery', t: 'gallery', l: '사진' },
   { k: 'note', t: 'area', l: '메모' },
 ];
 FIELDS.advents = [
@@ -2445,6 +2565,7 @@ const DEFAULTS = {
   shoots: () => ({ shots: [], tags: [] }),
   events: () => ({ month: String((calMonth?.[1] ?? new Date().getMonth()) + 1), day: String(new Date().getDate()), year: '', kind: '기념일', ref: '' }),
   advents: () => ({ year: String(new Date().getFullYear()), days: {}, opened: [] }),
+  timeline: () => ({ year: String(tlYear || new Date().getFullYear()), month: String(new Date().getMonth() + 1), day: '', kind: tlKinds()[0] || '캐챗', characterIds: [], gallery: [] }),
 };
 function fieldHtml(f, d) {
   if (f.row) return `<div class="row2">${f.row.map(g => fieldHtml(g, d)).join('')}</div>`;
@@ -2505,6 +2626,8 @@ function fieldHtml(f, d) {
     case 'tags': return `<div class="fld">${lab}<input type="text" id="${id}" data-tags="${f.k}" value="${esc((v || []).join(', '))}" placeholder="쉼표로 구분: 판타지, 다정공, 최애"></div>`;
     case 'kind': return `<div class="fld"><span class="lbl">${f.l}</span><div class="picks">${allKinds(sheet.newKinds).map(k => `<button type="button" class="chip" data-kindpick="${esc(k)}" aria-pressed="${kindOf(d) === k}">${esc(k)}</button>`).join('')}</div>
         <div style="display:flex;gap:6px;max-width:420px"><input type="text" id="f_newkind" placeholder="새 종류 만들기 (예: 오너캐, 드림주, NPC)"><button type="button" class="btn sm" data-act="addkind">＋ 추가</button></div></div>`;
+    case 'tlkind': { const ks = tlKinds(); return `<div class="fld"><span class="lbl">${f.l}</span>${ks.length ? `<div class="picks">${ks.map(k => `<button type="button" class="chip" data-tlkpick="${esc(k)}" aria-pressed="${(v || '') === k}"><i class="kdot" style="background:${tlColor(k)[1]}"></i>${esc(k)}</button>`).join('')}</div>` : ''}
+        <input type="text" id="${id}" data-k="kind" value="${esc(v || '')}" placeholder="${ks.length ? '없으면 새로 적기 (예: 사건, 기념, 오프더레코드)' : '예: 캐챗, 기념, 사건'}" style="max-width:420px"><span class="hint">새 이름을 적으면 그대로 새 분류가 돼요.</span></div>`; }
     case 'chars': return `<div class="fld"><span class="lbl">${f.l}</span>${S.characters.length ? `<div class="picks">${sorted(S.characters, 'characters').map(c => `<button type="button" class="chip" data-pick="${c.id}" aria-pressed="${(v || []).includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>` : `<span class="hint">캐릭터 서랍에 캐릭터를 먼저 추가하면 연결할 수 있어요.</span>`}</div>`;
     case 'image': return `<div class="fld"><span class="lbl">${f.l}</span><div class="imgfld"><div class="prev ${f.wide ? 'wide' : ''}">${v ? `<img src="${imgS(v)}" style="${pos(v)}" alt="">` : '없음'}</div>
         ${assets ? `<label class="btn sm filebtn">${v ? '바꾸기' : '이미지 올리기'}<input type="file" accept="image/*" id="${id}" data-img="${f.k}"></label>${v && !f.noPos ? `<button type="button" class="btn sm" data-imgpos="${f.k}" data-tabs="${f.k === 'bdayImg' || f.k === 'calImg' ? 'bday' : f.k === 'cover' ? (sheet.type === 'prompts' ? 'pcover' : sheet.type === 'shoots' ? 'mag' : 'wcover') : sheet.castEdit ? 'cast' : 'avatar'}">위치 조정</button>` : ''}${v ? `<button type="button" class="btn sm ghost" data-unimg="${f.k}">지우기</button>` : ''}` : '<span class="hint">이미지는 이 페이지의 편집 권한이 있을 때만 올릴 수 있어요.</span>'}</div></div>`;
@@ -3050,6 +3173,8 @@ document.addEventListener('click', async e => {
     await put(pics); if (!assetInUse(cur.id)) { try { await assets?.delete(cur.id); } catch {} }
     toast('기본 사진으로 돌렸어요'); return;
   }
+  if (t.dataset.tly) { tlYear = +t.dataset.tly; render(); return; }
+  if (t.dataset.tlk !== undefined) { const k = t.dataset.tlk; tlHide.has(k) ? tlHide.delete(k) : tlHide.add(k); try { localStorage.setItem('rp-tlhide', JSON.stringify([...tlHide])); } catch {} render(); return; }
   if (t.dataset.calday) { openEdit('events'); const d = sheet.draft; d.month = String(calMonth[1] + 1); d.day = t.dataset.calday; rerenderEdit(); return; }
   if (t.dataset.calmv !== undefined) { const d = +t.dataset.calmv, now = new Date(); if (!d) calMonth = [now.getFullYear(), now.getMonth()]; else { const dt = new Date(calMonth[0], calMonth[1] + d, 1); calMonth = [dt.getFullYear(), dt.getMonth()]; } render(); return; }
   if (t.dataset.adv) {
@@ -3097,6 +3222,7 @@ document.addEventListener('click', async e => {
     if (t.dataset.addrel) { const o = S.characters.find(c => c.id !== sheet.id); (d.rels = d.rels || []).push({ to: o?.id || '', label: '', wid: '' }); rerenderEdit(); document.getElementById('rel_l_' + (d.rels.length - 1))?.focus(); return; }
     if (t.dataset.unrel) { d.rels.splice(+t.dataset.unrel, 1); rerenderEdit(); return; }
     if (t.dataset.wpick) { const st = new Set(d.worldIds || []); st.has(t.dataset.wpick) ? st.delete(t.dataset.wpick) : st.add(t.dataset.wpick); d.worldIds = [...st]; rerenderEdit(); return; }
+    if (t.dataset.tlkpick) { d.kind = t.dataset.tlkpick; rerenderEdit(); return; }
     if (t.dataset.kindpick) { d.kind = t.dataset.kindpick; rerenderEdit(); return; }
     if (t.dataset.act === 'addkind') {
       const v = $('#f_newkind').value.trim();
@@ -3366,7 +3492,7 @@ document.addEventListener('pointercancel', () => { coverDrag = null; });
 
 /* ---------- Boot ---------- */
 applyFont('diph-plex');
-try { const h = location.hash.slice(1); if (TYPES[h]) view = h; } catch {}
+try { const h = location.hash.slice(1); if (TYPES[h] && !HIDDEN_TYPES.has(h)) view = h; } catch {}
 render();
 const SB_URL = 'https://teidxcdcothqwiovvgie.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRlaWR4Y2Rjb3RocXdpb3Z2Z2llIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMDI4MjksImV4cCI6MjEwODc3ODgyOX0.7aJlreZrAskLGr1lpAZoaZ7aqvGmqr-55grwlAjSUik';
