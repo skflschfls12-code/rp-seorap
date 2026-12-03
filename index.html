@@ -1858,12 +1858,14 @@ function openDates() {
       if (bad >= 0) { toast('못 읽은 날짜가 있어요. 빨간 줄을 고쳐 주세요.'); o.querySelector('#dz_' + bad).focus(); return; }
       const todo = rows.map((r, i) => [r, i]).filter(([, i]) => cur[i].trim() !== orig[i]);
       let done = 0;
-      for (const [r, i] of todo) {
-        busy = `저장 중… ${done + 1}/${todo.length}`; foot();
+      busy = `저장 중… ${todo.length}개`; foot();
+      const res = await Promise.allSettled(todo.map(async ([r, i]) => {
         const v = cur[i].trim(), prev = [...(r.x.madeAtPrev || []), { v: orig[i], at: Date.now() }].slice(-30);
-        try { await db.collection(r.t).doc(r.x.id).update({ madeAt: v, madeAtPrev: prev, updatedAt: Date.now() }); r.x.madeAt = v; r.x.madeAtPrev = prev; orig[i] = v; done++; }
-        catch (er) { toast(errMsg(er)); break; }
-      }
+        await db.collection(r.t).doc(r.x.id).update({ madeAt: v, madeAtPrev: prev, updatedAt: Date.now() });
+        r.x.madeAt = v; r.x.madeAtPrev = prev; orig[i] = v; done++;
+      }));
+      const fail = res.find(x => x.status === 'rejected');
+      if (fail) toast(`${res.filter(x => x.status === 'rejected').length}개는 저장하지 못했어요. 다시 눌러 주세요. ` + errMsg(fail.reason));
       busy = false; closing = false;
       o.querySelector('.dz-rows').innerHTML = rows.map(row).join(''); foot();
       if (done) { o.querySelector('.dz-cnt').textContent = `${done}개를 저장했어요`; render(); }
@@ -2849,13 +2851,14 @@ async function saveCastEdit(removeIt) {
     const m = { ...draft, id: draft.id || newId(12), rels: (draft.rels || []).filter(r => r.to) };
     if (idx != null) list[idx] = m; else list.push(m);
   }
-  sheet.busy = '저장 중…'; rerenderEdit();
+  // same: close right away, save behind it
+  const before = w.cast, back = { ...sheet, busy: '' };
+  w.cast = list; backFromCastEdit(removeIt);
   try {
     await db.collection('worlds').doc(wid).update({ cast: list, updatedAt: Date.now() });
-    w.cast = list;
+    toast(removeIt ? '등장인물을 뺐어요' : '저장했어요');
     for (const aid of gone.filter(Boolean)) if (!assetInUse(aid)) { try { await assets.delete(aid); } catch {} }
-    toast(removeIt ? '등장인물을 뺐어요' : '저장했어요'); backFromCastEdit(removeIt);
-  } catch (e) { sheet.busy = ''; rerenderEdit(); toast(errMsg(e)); }
+  } catch (e) { w.cast = before; sheet = back; render(); toast('저장하지 못했어요. ' + errMsg(e)); }
 }
 function editBody() {
   const { type, draft } = sheet;
@@ -3018,18 +3021,19 @@ async function save() {
   // keep the old "made on" date so a change can be undone
   const was = id && (type === 'characters' || type === 'worlds') ? byId(type, id) : null;
   if (was && String(was.madeAt || '').trim() !== String(data.madeAt || '').trim()) data.madeAtPrev = [...(was.madeAtPrev || []), { v: String(was.madeAt || '').trim(), at: now }].slice(-30);
-  sheet.busy = '저장 중…'; rerenderEdit();
+  // show the result right away; the save runs behind it, and on failure the edit form comes back as it was
+  const ref = id ? db.collection(type).doc(id) : db.collection(type).doc();
+  const back = { ...sheet, busy: '' }, prevList = S[type], removed = [...sheet.removed];
+  S[type] = byId(type, ref.id) ? S[type].map(x => x.id === ref.id ? { id: ref.id, ...data } : x) : [...S[type], { id: ref.id, ...data }];
+  sheet = { mode: 'view', type, id: ref.id };
+  render();
   try {
-    const ref = id ? db.collection(type).doc(id) : db.collection(type).doc();
     await ref.set(data);
-    if (type === 'characters' && !(site.kinds || DEFAULT_KINDS).includes(data.kind)) { try { await saveSite({ kinds: [...(site.kinds || DEFAULT_KINDS), data.kind] }); } catch {} }
-    for (const aid of sheet.removed) { try { await assets.delete(aid); } catch {} }
     toast('저장했어요');
-    sheet = { mode: 'view', type, id: ref.id };
-    if (!byId(type, ref.id)) S[type] = [...S[type], { id: ref.id, ...data }];
-    render();
+    if (type === 'characters' && !(site.kinds || DEFAULT_KINDS).includes(data.kind)) { try { await saveSite({ kinds: [...(site.kinds || DEFAULT_KINDS), data.kind] }); } catch {} }
+    for (const aid of removed) { try { await assets.delete(aid); } catch {} }
   } catch (e) {
-        sheet.busy = ''; rerenderEdit(); toast(errMsg(e));
+    S[type] = prevList; sheet = back; render(); toast('저장하지 못했어요. ' + errMsg(e));
   }
 }
 function assetIdsOf(x) {
