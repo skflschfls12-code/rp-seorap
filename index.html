@@ -314,6 +314,15 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
   .tlcl .tlp > button img, .tlcl .tlp > button:first-child img { width: auto; height: 72px; max-width: none; }
   .tlcl .tlp > button:first-child img { height: 230px; }
   .tlcol.L { padding-top: 70px; }
+  /* cards hug their content (text + photo), aligned toward the center line */
+  .tlcl .tlrc { align-items: flex-start; gap: 14px; }
+  .tlcol.L .tlrc { align-items: flex-end; }
+  .tlcl .tlrc > .tli { width: min(100%, 540px); padding: 14px 18px 16px; }
+  .tlcl .tlrm { max-width: 540px; } .tlcol.L .tlrm { margin-left: auto; }
+  .tlcl .tli { gap: 16px; }
+  .tlcl .tlp > button:first-child img { width: auto; height: auto; max-height: 170px; max-width: 210px; }
+  .tlcl .tlp > button img { height: 54px; }
+  .tlcl .tlp .more { width: 54px; height: 54px; }
 }
 .tli { position: relative; border: 1.2px solid var(--line, #E6D3DA); border-radius: 12px; padding: 11px 14px; background: var(--win); cursor: pointer; }
 .tli::before { content: ""; position: absolute; left: -22px; top: 17px; width: 11px; height: 11px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); }
