@@ -273,7 +273,39 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tli { position: relative; border: 1.2px solid var(--line, #E6D3DA); border-radius: 12px; padding: 11px 14px; background: var(--win); cursor: pointer; }
 .tli::before { content: ""; position: absolute; left: -22px; top: 17px; width: 11px; height: 11px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); }
 .tli:hover { border-color: var(--ink); }
-.tlreset { color: var(--pink-d); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tldates { font: inherit; font-size: 12.5px; color: var(--fg); background: var(--win); border: 1.2px solid var(--ink); border-radius: 999px; padding: 2px 12px; margin-left: 8px; cursor: pointer; }
+.tldates:hover { background: var(--pink); }
+.dz { position: fixed; inset: 0; z-index: 80; background: rgba(60, 40, 50, .28); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+.dz-win { width: min(760px, 100%); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; }
+.dz-head { padding: 16px 20px 12px; border-bottom: 1px dashed var(--line, #E6D3DA); }
+.dz-head h3 { margin: 0; font: 400 22px/1.25 "Diphylleia", var(--f-display); color: var(--fg); }
+.dz-head p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.dz-head p b { font-weight: 500; color: var(--fg); }
+.dz-rows { list-style: none; margin: 0; padding: 4px 0; overflow-y: auto; flex: 1; }
+.dz-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 150px 130px; align-items: center; gap: 12px; padding: 7px 20px; }
+.dz-row + .dz-row { border-top: 1px solid #F3EAEE; }
+.dz-row.ch { background: linear-gradient(90deg, var(--mint-d) 0 3px, transparent 3px); }
+.dz-av { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; border: 1.2px solid var(--ink); display: grid; place-items: center; font-size: 12px; color: var(--fg); background: var(--pink); }
+.dz-av img { width: 100%; height: 100%; object-fit: cover; }
+.dz-nm { min-width: 0; }
+.dz-nm b { display: block; font-weight: 600; font-size: 14.5px; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dz-nm small { color: var(--muted); font-size: 12px; }
+.dz-in { font: 14px "Orbit", var(--f-body); color: var(--fg); width: 100%; padding: 6px 10px; border: 1.2px solid var(--line, #E6D3DA); border-radius: 8px; background: var(--win); }
+.dz-in::placeholder { color: #C9BAC1; }
+.dz-in:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px var(--pink-s); }
+.dz-rb { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.dz-rb.ok { color: var(--mint-d); } .dz-rb.bad { color: var(--pink-d); }
+.dz-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 20px 14px; border-top: 1px dashed var(--line, #E6D3DA); font-size: 13px; color: var(--muted); }
+@media (max-width: 600px) {
+  .dz { padding-inline: 8px; }
+  .dz-head { padding: 14px 14px 10px; }
+  .dz-row { grid-template-columns: 32px minmax(0, 1fr) 116px; padding: 7px 14px; gap: 10px; }
+  .dz-rb { grid-column: 2 / 4; margin-top: -4px; text-align: right; }
+  .dz-rb:empty { display: none; }
+  .dz-foot { padding: 10px 14px 12px; }
+  .dz-cnt { width: 100%; }
+}
+.tlreset { font: inherit; background: none; border: 0; padding: 0; color: var(--pink-d); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .tlmv { position: absolute; right: 8px; top: 8px; display: flex; gap: 2px; }
 .tlmv button { width: 26px; height: 26px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 13px; line-height: 1; padding: 0; }
 .tlmv button:hover { background: var(--blue); color: var(--fg); }
@@ -1765,6 +1797,73 @@ async function tlRestoreMade(file) {
     toast(n ? `만든 날 ${n}개를 되살렸어요` : '이 백업에는 되살릴 만든 날이 없어요'); render();
   } catch (er) { toast(errMsg(er)); }
 }
+/* ---------- One list to set every character's / world's "made on" date; nothing changes until 저장, and the old value is kept in madeAtPrev ---------- */
+const dateRead = (v, auto) => {
+  v = v.trim();
+  if (v === '-') return ['타임라인에서 빼기', 'bad'];
+  if (!v) return ['', ''];
+  const m = v.match(/^(\d{4})(?:\D+(\d{1,2}))?(?:\D+(\d{1,2}))?\D*$/);
+  if (!m || (m[2] && (+m[2] < 1 || +m[2] > 12)) || (m[3] && (+m[3] < 1 || +m[3] > 31))) return ['날짜를 못 읽었어요', 'bad'];
+  return [m[1] + '년' + (m[2] ? ' ' + +m[2] + '월' : '') + (m[3] ? ' ' + +m[3] + '일' : ''), 'ok'];
+};
+function openDates() {
+  const fmt = t => { if (!t) return ''; const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
+  const when = x => { const d = tlDateOf({ ...x, madeAt: String(x.madeAt || '').trim() === '-' ? '' : x.madeAt }); return d ? d[0] * 1e4 + d[1] * 100 + d[2] : 9e8; };
+  const rows = [...S.characters.map(x => ({ t: 'characters', x, sub: kindOf(x) })), ...S.worlds.map(x => ({ t: 'worlds', x, sub: '세계관' }))]
+    .sort((a, b) => when(a.x) - when(b.x) || (a.x.createdAt || 0) - (b.x.createdAt || 0));
+  const cur = rows.map(r => String(r.x.madeAt || '').trim());
+  const orig = [...cur];
+  let closing = false, busy = false;
+  const o = document.createElement('div');
+  o.className = 'dz';
+  const nChanged = () => cur.filter((v, i) => v.trim() !== orig[i]).length;
+  const row = (r, i) => { const [txt, cls] = dateRead(cur[i]); return `<li class="dz-row ${cur[i].trim() !== orig[i] ? 'ch' : ''}" data-i="${i}">
+    <span class="dz-av">${r.t === 'characters' ? avHtml(r.x.avatar, r.x.name) : r.x.cover ? `<img src="${imgS(r.x.cover)}" style="${posC(r.x.cover)}" alt="">` : '✦'}</span>
+    <span class="dz-nm"><b>${esc(r.x.name || '이름 없음')}</b><small>${esc(r.sub)}</small></span>
+    <input class="dz-in" id="dz_${i}" value="${esc(cur[i])}" placeholder="${esc(fmt(r.x.createdAt))}" inputmode="decimal" autocomplete="off" aria-label="${esc(r.x.name || '')} 만든 날">
+    <span class="dz-rb ${cls}">${esc(txt)}</span></li>`; };
+  const foot = () => { const n = nChanged(); o.querySelector('.dz-cnt').textContent = busy || (n ? `바뀐 날짜 ${n}개` : closing ? '' : '바뀐 날짜 없음'); o.querySelector('[data-dz="save"]').disabled = o.querySelector('[data-dz="undo"]').disabled = !n || !!busy; o.querySelector('[data-dz="close"]').textContent = closing ? '저장 안 하고 닫기' : '닫기'; };
+  o.innerHTML = `<div class="win c-pink dz-win" role="dialog" aria-label="만든 날 한 번에 정하기">${winbar('DATES · 만든 날')}
+    <div class="dz-head"><h3>만든 날 한 번에 정하기</h3><p>칸에 적고 Enter를 누르면 다음 줄로 넘어가요. <b>2025.4.10</b>, <b>2025.4</b>처럼 적어요. 비워두면 처음 저장한 날(흐린 글씨), <b>-</b>는 타임라인에서 빼기예요.</p></div>
+    <ul class="dz-rows">${rows.map(row).join('')}</ul>
+    <div class="dz-foot"><span class="dz-cnt"></span><span style="flex:1"></span><button class="btn sm ghost" data-dz="close">닫기</button><button class="btn sm" data-dz="undo">바꾼 것 취소</button><button class="btn sm primary" data-dz="save">저장</button></div></div>`;
+  document.body.appendChild(o);
+  foot();
+  const close = () => { o.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = e => { if (e.key === 'Escape' && document.body.contains(o)) { e.stopPropagation(); tryClose(); } };
+  const tryClose = () => { if (!nChanged() || closing) return close(); closing = true; o.querySelector('.dz-cnt').textContent = `저장 안 한 날짜 ${nChanged()}개가 있어요. ‘저장 안 하고 닫기’를 한 번 더 누르면 닫혀요.`; o.querySelector('[data-dz="close"]').textContent = '저장 안 하고 닫기'; };
+  document.addEventListener('keydown', onKey, true);
+  o.addEventListener('input', e => {
+    const li = e.target.closest('.dz-row'); if (!li) return;
+    const i = +li.dataset.i; cur[i] = e.target.value; closing = false;
+    const [txt, cls] = dateRead(cur[i]), rb = li.querySelector('.dz-rb'); rb.textContent = txt; rb.className = 'dz-rb ' + cls;
+    li.classList.toggle('ch', cur[i].trim() !== orig[i]); foot();
+  });
+  o.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.classList.contains('dz-in')) return; e.preventDefault(); const nx = e.target.closest('.dz-row').nextElementSibling; nx ? nx.querySelector('.dz-in').focus() : e.target.blur(); });
+  o.addEventListener('click', async e => {
+    if (e.target === o) return tryClose();
+    const b = e.target.closest('[data-dz]'); if (!b || busy) return;
+    const op = b.dataset.dz;
+    if (op === 'close') return tryClose();
+    if (op === 'undo') { cur.forEach((_, i) => cur[i] = orig[i]); closing = false; o.querySelector('.dz-rows').innerHTML = rows.map(row).join(''); foot(); return; }
+    if (op === 'save') {
+      const bad = cur.findIndex((v, i) => v.trim() !== orig[i] && dateRead(v)[1] === 'bad' && v.trim() !== '-');
+      if (bad >= 0) { toast('못 읽은 날짜가 있어요. 빨간 줄을 고쳐 주세요.'); o.querySelector('#dz_' + bad).focus(); return; }
+      const todo = rows.map((r, i) => [r, i]).filter(([, i]) => cur[i].trim() !== orig[i]);
+      let done = 0;
+      for (const [r, i] of todo) {
+        busy = `저장 중… ${done + 1}/${todo.length}`; foot();
+        const v = cur[i].trim(), prev = [...(r.x.madeAtPrev || []), { v: orig[i], at: Date.now() }].slice(-30);
+        try { await db.collection(r.t).doc(r.x.id).update({ madeAt: v, madeAtPrev: prev, updatedAt: Date.now() }); r.x.madeAt = v; r.x.madeAtPrev = prev; orig[i] = v; done++; }
+        catch (er) { toast(errMsg(er)); break; }
+      }
+      busy = false; closing = false;
+      o.querySelector('.dz-rows').innerHTML = rows.map(row).join(''); foot();
+      if (done) { o.querySelector('.dz-cnt').textContent = `${done}개를 저장했어요`; render(); }
+    }
+  });
+  setTimeout(() => o.querySelector('.dz-in')?.focus(), 50);
+}
 let tlHide = new Set(); try { tlHide = new Set(JSON.parse(localStorage.getItem('rp-tlhide') || '[]')); } catch {}
 function timelineHtml() {
   const all = tlAll(), now = new Date().getFullYear();
@@ -1783,11 +1882,11 @@ function timelineHtml() {
       ${ph.length ? `<div class="tlp ${ph.length === 1 ? 'one' : ''}">${ph.map((g, i) => i === 3 && e.ph.length > 4 ? `<button data-open="${e.open.slice(11, -1)}" class="more">+${e.ph.length - 3}</button>` : `<button data-group="tlg-${esc(e.open)}" data-lightbox="${img(g)}" data-cap="${esc(g.caption || '')}" aria-label="크게 보기"><img src="${imgS(g)}" style="${posT(g)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>`; };
   return `<div class="win c-blue tlwin">${winbar(`TIMELINE · ${tlYear}`)}<div class="wbody">
     <div class="tlyears">${years.map(y => `<button class="tly" data-tly="${y}" aria-pressed="${y === tlYear}">${y}</button>`).join('')}
-      <div class="tlsum">${kinds.map(k => `<span><b>${L.filter(e => e.kind === k).length}</b>${esc(k)}</span>`).join('')}${nPh ? `<span><b>${nPh}</b>사진</span>` : ''}</div></div>
+      ${canWrite && (S.characters.length || S.worlds.length) ? '<button class="tldates" data-tldates>만든 날 한 번에 정하기</button>' : ''}<div class="tlsum">${kinds.map(k => `<span><b>${L.filter(e => e.kind === k).length}</b>${esc(k)}</span>`).join('')}${nPh ? `<span><b>${nPh}</b>사진</span>` : ''}</div></div>
     ${kinds.length ? `<div class="tlf">${kinds.map(k => `<button class="tlc" data-tlk="${esc(k)}" aria-pressed="${!tlHide.has(k)}"><i style="background:${tlHide.has(k) ? 'var(--line, #E6D3DA)' : tlColor(k)[1]}"></i>${esc(k)}</button>`).join('')}</div>` : ''}
     ${months.length ? months.map(m => `<section class="tlm"><div class="tlml"><b>${m ? m + '월' : '언젠가'}</b><small>${tlYear}</small></div><div class="tlis">${vis.filter(e => e.m === m).map(item).join('')}</div></section>`).join('')
       : `<p class="mnone">${L.length ? '고른 분류에 맞는 기록이 없어요.' : `${tlYear}년엔 아직 기록이 없어요.${canWrite ? ' ‘기록 추가’로 캐챗이나 그때 있었던 일을 적어 보세요.' : ''}`}</p>`}
-    <p class="mhint">캐릭터 · 세계관은 만든 날, 명장면은 저장한 날짜로 자동으로 들어가요. 만든 날은 각 편집 화면의 ‘타임라인에 나올 만든 날’에서 고칠 수 있어요.${canWrite ? ` <label class="tlreset">백업 파일에서 만든 날만 되살리기<input type="file" accept=".zip" data-tlrestore hidden></label>` : ''}</p></div></div>`;
+    <p class="mhint">캐릭터 · 세계관은 만든 날, 명장면은 저장한 날짜로 자동으로 들어가요. 만든 날은 각 편집 화면의 ‘타임라인에 나올 만든 날’에서 고칠 수 있어요.${canWrite ? ` <button class="tlreset" data-tldates>만든 날 한 번에 정하기</button> · <label class="tlreset">백업 파일에서 만든 날만 되살리기<input type="file" accept=".zip" data-tlrestore hidden></label>` : ''}</p></div></div>`;
 }
 /* ---------- Advent calendar: days = { 1..25: { img, ref, msg } }, opened = [day numbers] ---------- */
 // scattered order and sizes: s 1x1, w wide, t tall, b big
@@ -2909,6 +3008,9 @@ async function save() {
   const now = Date.now();
   const data = { ...draft, updatedAt: now, createdAt: draft.createdAt || now };
   delete data.example;
+  // keep the old "made on" date so a change can be undone
+  const was = id && (type === 'characters' || type === 'worlds') ? byId(type, id) : null;
+  if (was && String(was.madeAt || '').trim() !== String(data.madeAt || '').trim()) data.madeAtPrev = [...(was.madeAtPrev || []), { v: String(was.madeAt || '').trim(), at: now }].slice(-30);
   sheet.busy = '저장 중…'; rerenderEdit();
   try {
     const ref = id ? db.collection(type).doc(id) : db.collection(type).doc();
@@ -3217,6 +3319,7 @@ document.addEventListener('click', async e => {
     await put(pics); if (!assetInUse(cur.id)) { try { await assets?.delete(cur.id); } catch {} }
     toast('기본 사진으로 돌렸어요'); return;
   }
+  if (t.dataset.tldates !== undefined) { openDates(); return; }
   if (t.dataset.tlmv) { const [dk, key, dir] = t.dataset.tlmv.split('|'); tlMove(dk, key, +dir); return; }
   if (t.dataset.tly) { tlYear = +t.dataset.tly; render(); return; }
   if (t.dataset.tlk !== undefined) { const k = t.dataset.tlk; tlHide.has(k) ? tlHide.delete(k) : tlHide.add(k); try { localStorage.setItem('rp-tlhide', JSON.stringify([...tlHide])); } catch {} render(); return; }
