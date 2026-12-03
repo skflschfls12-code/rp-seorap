@@ -1725,10 +1725,10 @@ function tlDateOf(x) {
 }
 function tlAll() {
   const out = [];
-  for (const x of S.timeline) out.push({ y: +x.year || 0, m: +x.month || 0, d: +x.day || 0, kind: (x.kind || '').trim() || '기록', title: x.title || '', note: x.note, open: `data-open="timeline:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: (x.gallery || []).filter(g => g?.id) });
-  for (const c of S.characters) { const d = tlDateOf(c); if (d) out.push({ y: d[0], m: d[1], d: d[2], kind: '새 캐릭터', auto: 1, title: c.name || '', note: c.tagline, open: `data-open="characters:${c.id}"`, who: [], av: c.avatar, ph: [] }); }
-  for (const w of S.worlds) { const d = tlDateOf(w); if (d) out.push({ y: d[0], m: d[1], d: d[2], kind: '세계관', auto: 1, title: w.name || '', note: w.summary, open: `data-open="worlds:${w.id}"`, who: [], ph: w.cover ? [w.cover] : [] }); }
-  for (const x of S.scenes) { const m = String(x.date || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) out.push({ y: +m[1], m: +m[2], d: +m[3], kind: '명장면', auto: 1, title: x.title || '', note: '', open: `data-open="scenes:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: [] }); }
+  for (const x of S.timeline) out.push({ y: +x.year || 0, m: +x.month || 0, d: +x.day || 0, kind: (x.kind || '').trim() || '기록', title: x.title || '', note: x.note, at: x.createdAt || 0, open: `data-open="timeline:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: (x.gallery || []).filter(g => g?.id) });
+  for (const c of S.characters) { const d = tlDateOf(c); if (d) out.push({ y: d[0], m: d[1], d: d[2], kind: '새 캐릭터', auto: 1, at: c.createdAt || 0, title: c.name || '', note: c.tagline, open: `data-open="characters:${c.id}"`, who: [], av: c.avatar, ph: [] }); }
+  for (const w of S.worlds) { const d = tlDateOf(w); if (d) out.push({ y: d[0], m: d[1], d: d[2], kind: '세계관', auto: 1, at: w.createdAt || 0, title: w.name || '', note: w.summary, open: `data-open="worlds:${w.id}"`, who: [], ph: w.cover ? [w.cover] : [] }); }
+  for (const x of S.scenes) { const m = String(x.date || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) out.push({ y: +m[1], m: +m[2], d: +m[3], kind: '명장면', auto: 1, at: x.createdAt || 0, title: x.title || '', note: '', open: `data-open="scenes:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: [] }); }
   return out.filter(e => e.y);
 }
 let tlHide = new Set(); try { tlHide = new Set(JSON.parse(localStorage.getItem('rp-tlhide') || '[]')); } catch {}
@@ -1737,7 +1737,7 @@ function timelineHtml() {
   const years = [...new Set([now, ...all.map(e => e.y)])].sort((a, b) => b - a);
   if (!tlYear || !years.includes(tlYear)) tlYear = all.some(e => e.y === now) || !all.length ? now : years[0];
   const L = all.filter(e => e.y === tlYear), kinds = [...new Set(L.map(e => e.kind))].sort((a, b) => !!TL_AUTO[a] - !!TL_AUTO[b]);
-  const vis = L.filter(e => !tlHide.has(e.kind)).sort((a, b) => (a.m || 13) - (b.m || 13) || a.d - b.d);
+  const vis = L.filter(e => !tlHide.has(e.kind)).sort((a, b) => (a.m || 13) - (b.m || 13) || a.d - b.d || a.at - b.at || a.title.localeCompare(b.title, 'ko'));
   const months = [...new Set(vis.map(e => e.m))];
   const nPh = L.reduce((n, e) => n + (e.auto ? 0 : e.ph.length), 0);
   const item = e => { const [cb, cd] = tlColor(e.kind), ph = e.ph.slice(0, 4);
