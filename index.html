@@ -273,6 +273,7 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tli { position: relative; border: 1.2px solid var(--line, #E6D3DA); border-radius: 12px; padding: 11px 14px; background: var(--win); cursor: pointer; }
 .tli::before { content: ""; position: absolute; left: -22px; top: 17px; width: 11px; height: 11px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); }
 .tli:hover { border-color: var(--ink); }
+.tlreset { font: inherit; font-size: inherit; color: var(--pink-d); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .tlmv { position: absolute; right: 8px; top: 8px; display: flex; gap: 2px; }
 .tlmv button { width: 26px; height: 26px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 13px; line-height: 1; padding: 0; }
 .tlmv button:hover { background: var(--blue); color: var(--fg); }
@@ -1748,6 +1749,14 @@ async function tlMove(dk, key, dir) {
   try { await saveSite({ tlOrder: { ...(site.tlOrder || {}), [dk]: list } }); } catch (er) { toast(errMsg(er)); }
   render();
 }
+let tlArmed = false;
+// clear every hand-set "made on" date so characters / worlds fall back to the day they were first saved
+async function tlResetMade() {
+  const list = [...S.characters.map(x => ['characters', x]), ...S.worlds.map(x => ['worlds', x])].filter(([, x]) => String(x.madeAt || '').trim());
+  let n = 0;
+  for (const [t, x] of list) { try { await db.collection(t).doc(x.id).update({ madeAt: '', updatedAt: Date.now() }); x.madeAt = ''; n++; } catch (er) { toast(errMsg(er)); } }
+  tlArmed = false; toast(`${n}개를 처음 저장한 날로 되돌렸어요`); render();
+}
 let tlHide = new Set(); try { tlHide = new Set(JSON.parse(localStorage.getItem('rp-tlhide') || '[]')); } catch {}
 function timelineHtml() {
   const all = tlAll(), now = new Date().getFullYear();
@@ -1755,6 +1764,7 @@ function timelineHtml() {
   if (!tlYear || !years.includes(tlYear)) tlYear = all.some(e => e.y === now) || !all.length ? now : years[years.length - 1];
   const L = all.filter(e => e.y === tlYear), kinds = [...new Set(L.map(e => e.kind))].sort((a, b) => !!TL_AUTO[a] - !!TL_AUTO[b]);
   const vis = L.filter(e => !tlHide.has(e.kind)).sort(tlCmp);
+  const nMade = [...S.characters, ...S.worlds].filter(x => String(x.madeAt || '').trim()).length;
   const months = [...new Set(vis.map(e => e.m))], dayN = {};
   for (const e of L) dayN[tlDk(e)] = (dayN[tlDk(e)] || 0) + 1;
   const nPh = L.reduce((n, e) => n + (e.auto ? 0 : e.ph.length), 0);
@@ -1770,7 +1780,7 @@ function timelineHtml() {
     ${kinds.length ? `<div class="tlf">${kinds.map(k => `<button class="tlc" data-tlk="${esc(k)}" aria-pressed="${!tlHide.has(k)}"><i style="background:${tlHide.has(k) ? 'var(--line, #E6D3DA)' : tlColor(k)[1]}"></i>${esc(k)}</button>`).join('')}</div>` : ''}
     ${months.length ? months.map(m => `<section class="tlm"><div class="tlml"><b>${m ? m + '월' : '언젠가'}</b><small>${tlYear}</small></div><div class="tlis">${vis.filter(e => e.m === m).map(item).join('')}</div></section>`).join('')
       : `<p class="mnone">${L.length ? '고른 분류에 맞는 기록이 없어요.' : `${tlYear}년엔 아직 기록이 없어요.${canWrite ? ' ‘기록 추가’로 캐챗이나 그때 있었던 일을 적어 보세요.' : ''}`}</p>`}
-    <p class="mhint">캐릭터 · 세계관은 만든 날, 명장면은 저장한 날짜로 자동으로 들어가요. 만든 날은 각 편집 화면의 ‘타임라인에 나올 만든 날’에서 고칠 수 있어요.</p></div></div>`;
+    <p class="mhint">캐릭터 · 세계관은 만든 날, 명장면은 저장한 날짜로 자동으로 들어가요. 만든 날은 각 편집 화면의 ‘타임라인에 나올 만든 날’에서 고칠 수 있어요.${canWrite && nMade ? ` <button class="tlreset" data-tlreset>${tlArmed ? `한 번 더 누르면 ${nMade}개를 처음 저장한 날로 되돌려요` : `고친 만든 날 ${nMade}개 모두 되돌리기`}</button>` : ''}</p></div></div>`;
 }
 /* ---------- Advent calendar: days = { 1..25: { img, ref, msg } }, opened = [day numbers] ---------- */
 // scattered order and sizes: s 1x1, w wide, t tall, b big
@@ -3192,6 +3202,7 @@ document.addEventListener('click', async e => {
     await put(pics); if (!assetInUse(cur.id)) { try { await assets?.delete(cur.id); } catch {} }
     toast('기본 사진으로 돌렸어요'); return;
   }
+  if (t.dataset.tlreset !== undefined) { if (!tlArmed) { tlArmed = true; render(); setTimeout(() => { if (tlArmed) { tlArmed = false; render(); } }, 5000); return; } tlResetMade(); return; }
   if (t.dataset.tlmv) { const [dk, key, dir] = t.dataset.tlmv.split('|'); tlMove(dk, key, +dir); return; }
   if (t.dataset.tly) { tlYear = +t.dataset.tly; render(); return; }
   if (t.dataset.tlk !== undefined) { const k = t.dataset.tlk; tlHide.has(k) ? tlHide.delete(k) : tlHide.add(k); try { localStorage.setItem('rp-tlhide', JSON.stringify([...tlHide])); } catch {} render(); return; }
