@@ -278,12 +278,13 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tlr.R .tlrm { grid-column: 1; grid-row: 1; text-align: right; } .tlr.R .tlrc { grid-column: 2; grid-row: 1; }
 .tlr.L .tlrc { grid-column: 1; grid-row: 1; } .tlr.L .tlrm { grid-column: 2; grid-row: 1; text-align: left; }
 .tlrm { align-self: start; position: sticky; top: 20px; padding-top: 2px; }
-.tlrm b { display: block; font: 400 56px/1 "Diphylleia", var(--f-display); color: var(--fg); }
+.tlrm b { display: block; font: 400 clamp(56px, 7vw, 96px)/1 "Diphylleia", var(--f-display); color: var(--fg); }
 .tlrm small { display: block; margin-top: 6px; font: 13px "Orbit", var(--f-body); color: var(--muted); letter-spacing: .14em; }
-.tlrc { display: flex; flex-direction: column; gap: 12px; }
+.tlrc { columns: 2 250px; column-gap: 12px; }
+.tlrc > .tli { break-inside: avoid; margin-bottom: 12px; }
 .tlcl .tli { padding: 13px 16px 14px; border-radius: 14px; }
 .tlcl .tli::before { top: 19px; width: 11px; height: 11px; border: 0; background: var(--c); }
-.tlr.R .tli::before { left: -38.5px; } .tlr.L .tli::before { left: auto; right: -38.5px; }
+.tlcl .tli::before { display: none; }
 .tlcl .tld { font-family: var(--f-body); font-size: 13px; font-weight: 600; color: var(--fg); }
 .tlcl .tlk { font-size: 12px; }
 .tlcl .tli h4 { margin: 5px 0 0; font-size: 17px; letter-spacing: -.02em; }
@@ -295,10 +296,11 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tlface:hover { color: var(--pink-d); }
 .tlcl .tlp { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; max-width: none; margin-top: 12px; }
 .tlcl .tlp > button { aspect-ratio: auto; border: 0; border-radius: 8px; background: none; overflow: hidden; cursor: zoom-in; }
-.tlcl .tlp img { display: block; width: auto; height: 84px; object-fit: contain; }
+.tlcl .tlp > button { flex: 1 1 0; min-width: 0; }
+.tlcl .tlp img { display: block; width: 100%; height: 72px; object-fit: cover; }
 .tlcl .tlp > button:first-child { flex-basis: 100%; background: none; }
-.tlcl .tlp > button:first-child img { height: auto; width: auto; max-width: 100%; max-height: 300px; border-radius: 8px; }
-.tlcl .tlp .more { width: 84px; height: 84px; }
+.tlcl .tlp > button:first-child img { height: auto; width: 100%; border-radius: 8px; }
+.tlcl .tlp .more { height: 72px; }
 .tli { position: relative; border: 1.2px solid var(--line, #E6D3DA); border-radius: 12px; padding: 11px 14px; background: var(--win); cursor: pointer; }
 .tli::before { content: ""; position: absolute; left: -22px; top: 17px; width: 11px; height: 11px; border-radius: 50%; background: var(--c); border: 1.5px solid var(--ink); }
 .tli:hover { border-color: var(--ink); }
@@ -365,8 +367,8 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
   .tlr::before { left: 8px; top: 8px; }
   .tlr.R .tlrm, .tlr.L .tlrm { grid-column: 1; grid-row: 1; text-align: left; position: static; padding: 0 0 10px 30px; display: flex; align-items: baseline; gap: 8px; }
   .tlrm b { font-size: 30px; } .tlrm small { margin: 0; }
+  .tlrc { columns: 1; }
   .tlr.R .tlrc, .tlr.L .tlrc { grid-column: 1; grid-row: 2; padding-left: 30px; }
-  .tlr.R .tli::before, .tlr.L .tli::before { left: -27.5px; right: auto; }
   .tlp { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tlp > button:nth-child(4) { display: none; }
 }
