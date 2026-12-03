@@ -1082,6 +1082,13 @@ body { margin: 0; } img { max-width: 100%; } [hidden] { display: none !important
 .login .btn { justify-content: center; }
 .statusbtns { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
 .statusbtns .btn { justify-content: center; width: 100%; }
+/* photos fill their frame exactly (a grid cell would let them grow to their own height and show a different part),
+   so what the position tool shows is what appears here */
+.photo, .cphoto, .coverbox, .link-chip .av, .ig-ava .clip, .ig-mini .clip, .mli .cav, .tlw .av, .tlav, .dz-av { position: relative; }
+:is(.photo, .cphoto, .coverbox, .link-chip .av, .ig-ava .clip, .ig-mini .clip, .mli .cav, .tlw .av, .tlav, .dz-av) > img,
+:is(.photo, .cphoto) > button { position: absolute; inset: 0; width: 100%; height: 100%; }
+:is(.photo, .cphoto) > button { display: block; }
+:is(.photo, .cphoto) > button > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 </style>
 </head>
 <body>
