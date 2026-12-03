@@ -1751,8 +1751,8 @@ async function tlMove(dk, key, dir) {
 let tlHide = new Set(); try { tlHide = new Set(JSON.parse(localStorage.getItem('rp-tlhide') || '[]')); } catch {}
 function timelineHtml() {
   const all = tlAll(), now = new Date().getFullYear();
-  const years = [...new Set([now, ...all.map(e => e.y)])].sort((a, b) => b - a);
-  if (!tlYear || !years.includes(tlYear)) tlYear = all.some(e => e.y === now) || !all.length ? now : years[0];
+  const years = [...new Set([now, ...all.map(e => e.y)])].sort((a, b) => a - b);
+  if (!tlYear || !years.includes(tlYear)) tlYear = all.some(e => e.y === now) || !all.length ? now : years[years.length - 1];
   const L = all.filter(e => e.y === tlYear), kinds = [...new Set(L.map(e => e.kind))].sort((a, b) => !!TL_AUTO[a] - !!TL_AUTO[b]);
   const vis = L.filter(e => !tlHide.has(e.kind)).sort(tlCmp);
   const months = [...new Set(vis.map(e => e.m))], dayN = {};
