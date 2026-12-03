@@ -276,26 +276,29 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tlmo b { display: inline-block; position: relative; background: var(--win); padding: 2px 14px 0; font: 400 26px/1.15 "Diphylleia", var(--f-display); color: var(--fg); }
 .tlmo small { display: block; position: relative; width: max-content; margin: 0 auto; background: var(--win); padding: 0 10px 4px; font: 11px "Orbit", var(--f-body); color: var(--muted); letter-spacing: .12em; }
 .tle { width: calc(50% - 30px); cursor: pointer; }
+.tle .tlw { font-size: 14px; } .tle .tlw .av { width: 26px; height: 26px; }
+.tle h4 .tlav { width: 30px; height: 30px; vertical-align: -8px; }
 .tle.L { right: calc(50% + 28px); text-align: right; }
 .tle.R { left: calc(50% + 28px); }
 .tldot { position: absolute; top: 26px; width: 13px; height: 13px; border-radius: 50%; }
 .tle.L .tldot { right: -34.5px; } .tle.R .tldot { left: -34.5px; }
-.tle .tld { font: 12px "Orbit", var(--f-body); color: var(--muted); letter-spacing: .04em; }
-.tle h4 { margin: 2px 0 0; font-family: var(--f-body); font-weight: 600; font-size: 16px; line-height: 1.4; color: var(--fg); letter-spacing: -.02em; }
+.tle .tld { font: 13px "Orbit", var(--f-body); color: var(--muted); letter-spacing: .04em; }
+.tle h4 { margin: 3px 0 0; font-family: var(--f-body); font-weight: 600; font-size: 18px; line-height: 1.4; color: var(--fg); letter-spacing: -.02em; }
 .tle:hover h4 { text-decoration: underline; text-decoration-color: var(--line, #E6D3DA); text-underline-offset: 4px; }
 .tle.L h4 .tlav { margin: 0 0 0 7px; float: none; }
 .tle.L h4 { display: flex; flex-direction: row-reverse; justify-content: flex-start; align-items: center; gap: 0; }
 .tle.L .tlw, .tle.L .tlfaces, .tle.L .tlp { justify-content: flex-end; }
 .tle .tlw > span { border: 0; padding: 0; color: var(--muted); }
 .tlfaces { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-.tlface { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12.5px; color: var(--fg); cursor: pointer; }
-.tlface .av { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--pink); }
+.tlface { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 13.5px; color: var(--fg); cursor: pointer; }
+.tlface .av { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--pink); }
 .tlface .av img { width: 100%; height: 100%; object-fit: cover; }
 .tlface:hover { color: var(--pink-d); }
 .tle .tlp { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; margin-top: 10px; }
 .tle .tlp > button { padding: 0; border: 0; background: none; aspect-ratio: auto; border-radius: 0; overflow: visible; cursor: zoom-in; }
-.tle .tlp img { display: block; width: 220px; max-width: 100%; height: auto; max-height: 340px; object-fit: contain; }
-.tle .tlp > button.sm img { width: auto; height: 64px; }
+.tle .tlp img { display: block; width: clamp(220px, 30vw, 440px); max-width: 100%; height: auto; max-height: 560px; object-fit: contain; }
+.tle .tlp > button.sm img { width: auto; height: 96px; }
+.tle .tlp > button:first-child { flex-basis: 100%; } .tle.L .tlp > button:first-child img { margin-left: auto; }
 .tle .tlmv { top: -6px; } .tle.L .tlmv { right: auto; left: 0; } .tle.R .tlmv { right: 0; }
 .tlc2.one::before { left: 7px; }
 .tlc2.one > * { position: static; }
