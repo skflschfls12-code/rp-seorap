@@ -407,6 +407,8 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tlcl .tli .tlp { flex-wrap: nowrap; align-items: stretch; }
 .tlcl .tlp > button, .tlcl .tlp > button:first-child { flex: var(--r, 1) 1 0; min-width: 0; max-width: calc(280px * var(--r, 1)); }
 .tlcl .tlp > button img, .tlcl .tlp > button:first-child img { width: 100%; height: auto; max-height: none; }
+/* a single photo fills the card width (taller, never cropped) */
+.tlcl .tlp > button:only-child { max-width: none; }
 .tlcl .tlp > .more { flex: 0 0 64px; width: 64px; height: auto; max-width: none; }
 @media (max-width: 600px) { .tlcl .tlp > button, .tlcl .tlp > button:first-child { max-width: calc(220px * var(--r, 1)); } .tlcl .tlp > .more { flex-basis: 52px; width: 52px; } .tlcl .tlp > button:nth-child(4) { display: block; } }
 /* the year's first record and the chosen last one: centered pill on the line, big photo, caption */
