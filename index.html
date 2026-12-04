@@ -396,6 +396,13 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
   .tlp { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tlp > button:nth-child(4) { display: none; }
 }
+/* all photos the same size, in a row under the text: no main+small split, never cropped */
+.tlcl .tli { display: block; }
+.tlcl .tli .tlp { display: flex; flex-wrap: wrap; gap: 6px; width: auto; max-width: none; margin: 12px 0 0; }
+.tlcl .tlp > button, .tlcl .tlp > button:first-child { flex: 0 0 auto; width: auto; grid-row: auto; }
+.tlcl .tlp > button img, .tlcl .tlp > button:first-child img { width: auto; height: 130px; max-width: 100%; max-height: none; object-fit: contain; border-radius: 8px; }
+.tlcl .tlp .more { width: 90px; height: 130px; }
+@media (max-width: 600px) { .tlcl .tlp > button img, .tlcl .tlp > button:first-child img { height: 84px; } .tlcl .tlp .more { height: 84px; width: 60px; } .tlcl .tlp > button:nth-child(4) { display: block; } }
 .chip .kdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
 .mrow { position: relative; } .mrow:has(.mtools[open]) { z-index: 30; }
 .mrow .mli { padding-right: 42px; }
