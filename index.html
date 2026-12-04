@@ -402,18 +402,18 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tlcl .tli .tlp { display: flex; flex-wrap: wrap; gap: 6px; width: auto; max-width: none; margin: 12px 0 0; }
 .tlcl .tlp > button, .tlcl .tlp > button:first-child { flex: 0 0 auto; width: auto; grid-row: auto; }
 .tlcl .tlp > button img, .tlcl .tlp > button:first-child img { width: auto; height: 130px; max-width: 100%; max-height: none; object-fit: contain; border-radius: 8px; }
-.tlcl .tlp .more { width: 130px; height: 130px; }
-/* every photo gets the same square frame; the whole image fits inside (no crop) */
-.tlcl .tlp > button, .tlcl .tlp > button:first-child { width: 130px; height: 130px; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line, #E6D3DA); }
-.tlcl .tlp > button img, .tlcl .tlp > button:first-child img { width: auto; height: auto; max-width: 100%; max-height: 128px; object-fit: contain; border-radius: 0; }
-@media (max-width: 600px) { .tlcl .tlp > button, .tlcl .tlp > button:first-child, .tlcl .tlp .more { width: 84px; height: 84px; } .tlcl .tlp > button img, .tlcl .tlp > button:first-child img { max-height: 82px; } .tlcl .tlp > button:nth-child(4) { display: block; } }
+.tlcl .tlp .more { width: 90px; height: 130px; }
+@media (max-width: 600px) { .tlcl .tlp > button img, .tlcl .tlp > button:first-child img { height: 84px; } .tlcl .tlp .more { height: 84px; width: 60px; } .tlcl .tlp > button:nth-child(4) { display: block; } }
 /* the year's first record and the chosen last one: centered pill on the line, big photo, caption */
 .tlbk { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
-.tlbk.start { margin: 8px 0 0; } .tlbk.end { margin: 0 0 8px; }
-.tlpill { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: min(100%, 380px); max-width: 100%; padding: 10px 40px 11px; border-radius: 999px; background: var(--c); color: #fff; cursor: pointer; box-shadow: 0 2px 0 rgba(0,0,0,.06); }
-.tlpill small { font: 600 12.5px var(--f-body); letter-spacing: .05em; opacity: .92; }
-.tlpill b { font: 700 21px/1.35 var(--f-body); letter-spacing: -.02em; }
-.tlpill:hover { filter: brightness(1.05); }
+.tlbk.start { margin: 8px 0 0; } .tlbk.endp { margin: 0; } .tlbk.endb { margin: 14px 0 8px; }
+.tlall { position: relative; }
+.tlpill { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: min(100%, 360px); max-width: 100%; padding: 14px 32px 15px; border-radius: 14px; background: var(--win); color: var(--fg); border: 1.5px solid var(--fg); cursor: pointer; }
+.tlpill .tlt { justify-content: center; }
+.tlpill .tld { font-family: var(--f-body); font-size: 14.5px; font-weight: 600; color: var(--fg); }
+.tlpill .tlk { font-size: 13px; padding: 1px 10px; }
+.tlpill b { font: 600 19px/1.35 var(--f-body); letter-spacing: -.02em; }
+.tlpill:hover { background: var(--bg); }
 .tlbk.start .tlpill { margin-bottom: 36px; } .tlbk.end .tlpill { margin-top: 36px; }
 .tlbk.start .tlpill::after, .tlbk.end .tlpill::before { content: ""; position: absolute; left: 50%; width: 2px; height: 36px; margin-left: -1px; background: var(--line, #E6D3DA); }
 .tlbk.start .tlpill::after { top: 100%; } .tlbk.end .tlpill::before { bottom: 100%; }
@@ -422,8 +422,22 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tlban > button { padding: 0; border: 0; background: none; border-radius: 12px; overflow: hidden; cursor: zoom-in; max-width: 100%; }
 .tlban img { display: block; width: auto; height: auto; max-width: 100%; max-height: 420px; }
 .tlban.many img { max-height: 260px; }
-.tlcap { margin: -4px 0 0; font-size: 14px; color: var(--ink); font-style: italic; }
-@media (max-width: 600px) { .tlpill { min-width: 0; width: 100%; padding: 9px 20px; } .tlpill b { font-size: 18px; } .tlban.many img { max-height: 160px; } }
+.tlcap { margin: -4px 0 0; font-size: 14px; color: var(--ink); }
+.tlban img { border-radius: 12px; }
+@media (max-width: 600px) {
+  .tlbk { align-items: flex-start; text-align: left; padding-left: 26px; }
+  .tlbk .tlw, .tlbk .tlfaces, .tlban { justify-content: flex-start; }
+  .tlpill { min-width: 0; align-items: flex-start; padding: 10px 22px 11px; }
+  .tlpill .tlt { justify-content: flex-start; }
+  .tlpill b { font-size: 18px; }
+  /* one unbroken line down the left, from the first record to the last; both pills get a ring on it like the months */
+  .tlall::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: var(--line, #E6D3DA); }
+  .tlall:has(.endp)::before { bottom: 34px; }
+  .tlall .tlcl::before { display: none; }
+  .tlbk.start .tlpill { margin-bottom: 32px; } .tlbk.endp .tlpill { margin-top: 0; }
+  .tlbk.start .tlpill::after, .tlbk.end .tlpill::before { left: -26.5px; top: 50%; bottom: auto; width: 15px; height: 15px; margin: -7.5px 0 0; border-radius: 50%; background: var(--win); border: 2.5px solid var(--fg); box-sizing: border-box; z-index: 1; }
+  .tlban.many img { max-height: 160px; }
+}
 .chip .kdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
 .mrow { position: relative; } .mrow:has(.mtools[open]) { z-index: 30; }
 .mrow .mli { padding-right: 42px; }
@@ -2002,20 +2016,22 @@ function timelineHtml() {
       ${e.grp ? `<div class="tlfaces">${e.grp.map(face).join('')}</div>` : `<h4>${e.av ? `<span class="tlav">${avHtml(e.av, e.title)}</span>` : ''}${esc(e.title)}</h4>`}
       ${e.who.length ? `<div class="tlw">${e.who.map(c => `<span><span class="av">${avHtml(c.avatar, c.name)}</span>${esc(c.name)}</span>`).join('')}</div>` : ''}</div>
       ${ph.length ? `<div class="tlp">${ph.map((g, i) => i === 3 && e.ph.length > 4 ? `<button data-open="${e.open.slice(11, -1)}" class="more">+${e.ph.length - 3}</button>` : `<button data-group="tlg-${esc(tlKey(e))}" data-lightbox="${img(g)}" data-cap="${esc(g.caption || '')}" aria-label="크게 보기"><img src="${i ? imgS(g) : img(g)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>`; };
-  const bk = (e, end) => { const [, cd] = tlColor(e.kind), ph = e.ph.slice(0, 4), cap = ph.find(g => g.caption)?.caption;
+  const bk = (e, end) => { const [cb, cd] = tlColor(e.kind), ph = e.ph.slice(0, 4), cap = ph.find(g => g.caption)?.caption;
     const when = e.m ? (e.d ? e.m + '.' + String(e.d).padStart(2, '0') : e.m + '월') : '';
-    const pill = `<div class="tlpill" ${e.grp ? '' : e.open + ' tabindex="0"'}><small>${when}${when ? ' · ' : ''}${esc(e.kind)}</small><b>${e.grp ? e.grp.map(c => esc(c.title)).join(' · ') : esc(e.title)}</b></div>`;
+    const pill = `<div class="tlpill" ${e.grp ? '' : e.open + ' tabindex="0"'}><span class="tlt">${when ? `<span class="tld">${when}</span>` : ''}<span class="tlk" style="background:${cb}"><i style="background:${cd}"></i>${esc(e.kind)}</span></span><b>${e.grp ? e.grp.map(c => esc(c.title)).join(' · ') : esc(e.title)}</b></div>`;
     const body = (e.grp ? `<div class="tlfaces">${e.grp.map(face).join('')}</div>` : '')
       + (e.who.length ? `<div class="tlw">${e.who.map(c => `<span><span class="av">${avHtml(c.avatar, c.name)}</span>${esc(c.name)}</span>`).join('')}</div>` : '')
       + (ph.length ? `<div class="tlban${ph.length > 1 ? ' many' : ''}">${ph.map(g => `<button data-group="tlg-${esc(tlKey(e))}" data-lightbox="${img(g)}" data-cap="${esc(g.caption || '')}" aria-label="크게 보기"><img src="${img(g)}" alt="" loading="lazy"></button>`).join('')}</div>` : '')
       + (cap ? `<p class="tlcap">${esc(cap)}</p>` : '');
-    return `<div class="tlbk ${end ? 'end' : 'start'}" style="--c:${cd}">${end ? pill + body : body + pill}</div>`; };
+    return end ? [`<div class="tlbk end endp">${pill}</div>`, body ? `<div class="tlbk end endb">${body}</div>` : '']
+      : `<div class="tlbk start">${body + pill}</div>`; };
   return `<div class="win c-blue tlwin">${winbar(`TIMELINE · ${tlYear}`)}<div class="wbody">
     <div class="tlyears">${years.map(y => `<button class="tly" data-tly="${y}" aria-pressed="${y === tlYear}">${y}</button>`).join('')}
       ${canWrite && (S.characters.length || S.worlds.length) ? '<button class="tldates" data-tldates>만든 날 한 번에 정하기</button>' : ''}<div class="tlsum">${kinds.map(k => `<span><b>${L.filter(e => e.kind === k).length}</b>${esc(k)}</span>`).join('')}${nPh ? `<span><b>${nPh}</b>사진</span>` : ''}</div></div>
     ${kinds.length ? `<div class="tlf">${kinds.map(k => `<button class="tlc" data-tlk="${esc(k)}" aria-pressed="${!tlHide.has(k)}"><i style="background:${tlHide.has(k) ? 'var(--line, #E6D3DA)' : tlColor(k)[1]}"></i>${esc(k)}</button>`).join('')}</div>` : ''}
     ${months.length ? (() => { const sec = (m, i) => `<section class="tlr" style="order:${i}"><div class="tlrm"><b>${m ? m + '월' : '언젠가'}</b><small>${tlYear}</small></div><div class="tlrc">${mid.filter(e => e.m === m).map(item).join('')}</div></section>`;
-      return (startRow ? bk(startRow, 0) : '') + (midMonths.length ? `<div class="tlcl"><div class="tlcol R">${midMonths.map((m, i) => i % 2 ? '' : sec(m, i)).join('')}</div><div class="tlcol L">${midMonths.map((m, i) => i % 2 ? sec(m, i) : '').join('')}</div></div>` : '') + (endRow ? bk(endRow, 1) : ''); })()
+      const [endPill, endBody] = endRow ? bk(endRow, 1) : ['', ''];
+      return `<div class="tlall">` + (startRow ? bk(startRow, 0) : '') + (midMonths.length ? `<div class="tlcl"><div class="tlcol R">${midMonths.map((m, i) => i % 2 ? '' : sec(m, i)).join('')}</div><div class="tlcol L">${midMonths.map((m, i) => i % 2 ? sec(m, i) : '').join('')}</div></div>` : '') + endPill + `</div>` + endBody; })()
       : `<p class="mnone">${L.length ? '고른 분류에 맞는 기록이 없어요.' : `${tlYear}년엔 아직 기록이 없어요.${canWrite ? ' ‘기록 추가’로 캐챗이나 그때 있었던 일을 적어 보세요.' : ''}`}</p>`}
     <p class="mhint">캐릭터 · 세계관은 만든 날, 명장면은 저장한 날짜로 자동으로 들어가요. 만든 날은 각 편집 화면의 ‘타임라인에 나올 만든 날’에서 고칠 수 있어요.${canWrite ? ` <button class="tlreset" data-tldates>만든 날 한 번에 정하기</button> · <label class="tlreset">백업 파일에서 만든 날만 되살리기<input type="file" accept=".zip" data-tlrestore hidden></label>` : ''}</p></div></div>`;
 }
