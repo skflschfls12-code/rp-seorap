@@ -401,9 +401,14 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tlcl .tli { display: block; }
 .tlcl .tli .tlp { display: flex; flex-wrap: wrap; gap: 6px; width: auto; max-width: none; margin: 12px 0 0; }
 .tlcl .tlp > button, .tlcl .tlp > button:first-child { flex: 0 0 auto; width: auto; grid-row: auto; }
-.tlcl .tlp > button img, .tlcl .tlp > button:first-child img { width: auto; height: 130px; max-width: 100%; max-height: none; object-fit: contain; border-radius: 8px; }
-.tlcl .tlp .more { width: 90px; height: 130px; }
-@media (max-width: 600px) { .tlcl .tlp > button img, .tlcl .tlp > button:first-child img { height: 84px; } .tlcl .tlp .more { height: 84px; width: 60px; } .tlcl .tlp > button:nth-child(4) { display: block; } }
+.tlcl .tlp > button img, .tlcl .tlp > button:first-child img { width: auto; height: 220px; max-width: 100%; max-height: none; object-fit: contain; border-radius: 8px; }
+.tlcl .tlp .more { width: 110px; height: 220px; }
+/* photos share one row at the same height and together fill the card width (each keeps its own shape, nothing cropped) */
+.tlcl .tli .tlp { flex-wrap: nowrap; align-items: stretch; }
+.tlcl .tlp > button, .tlcl .tlp > button:first-child { flex: var(--r, 1) 1 0; min-width: 0; max-width: calc(280px * var(--r, 1)); }
+.tlcl .tlp > button img, .tlcl .tlp > button:first-child img { width: 100%; height: auto; max-height: none; }
+.tlcl .tlp > .more { flex: 0 0 64px; width: 64px; height: auto; max-width: none; }
+@media (max-width: 600px) { .tlcl .tlp > button, .tlcl .tlp > button:first-child { max-width: calc(220px * var(--r, 1)); } .tlcl .tlp > .more { flex-basis: 52px; width: 52px; } .tlcl .tlp > button:nth-child(4) { display: block; } }
 /* the year's first record and the chosen last one: centered pill on the line, big photo, caption */
 .tlbk { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
 .tlbk.startb { margin: 8px 0 14px; } .tlbk.startp { margin: 8px 0 0; } .tlbk.startb + .tlall .startp { margin-top: 0; } .tlbk.endp { margin: 0; } .tlbk.endb { margin: 14px 0 8px; }
@@ -1982,7 +1987,9 @@ function openDates() {
 }
 let tlHide = new Set(); try { tlHide = new Set(JSON.parse(localStorage.getItem('rp-tlhide') || '[]')); } catch {}
 // each month goes into whichever side is shorter so far, so neither side runs on empty
+function tlRatio(i) { if (i.naturalHeight) i.parentElement.style.setProperty('--r', (i.naturalWidth / i.naturalHeight).toFixed(3)); }
 function tlBalance() {
+  document.querySelectorAll('.tlp img').forEach(i => i.complete && tlRatio(i));
   const box = document.querySelector('.tlcl'); if (!box) return;
   const R = box.querySelector('.tlcol.R'), L = box.querySelector('.tlcol.L');
   if (getComputedStyle(R).display === 'contents') return;
@@ -1991,7 +1998,7 @@ function tlBalance() {
   for (const s of secs) { const h = s.offsetHeight + 56; if (hR <= hL) { R.appendChild(s); hR += h; } else { L.appendChild(s); hL += h; } }
 }
 let tlBalT = 0; const tlBalSoon = () => { clearTimeout(tlBalT); tlBalT = setTimeout(tlBalance, 60); };
-document.addEventListener('load', e => { if (e.target.closest?.('.tlcl')) tlBalSoon(); }, true);
+document.addEventListener('load', e => { if (e.target.matches?.('.tlp img')) tlRatio(e.target); if (e.target.closest?.('.tlcl')) tlBalSoon(); }, true);
 addEventListener('resize', tlBalSoon);
 function timelineHtml() {
   const all = tlAll(), now = new Date().getFullYear();
