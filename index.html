@@ -725,6 +725,8 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .lightbox img { max-width: 100%; max-height: 84vh; border: 6px solid #fff; border-radius: 6px; }
 .lightbox > div { display: flex; flex-direction: column; align-items: center; max-width: 100%; }
 .lightbox p { color: #fff; text-align: center; margin: 12px 0 0; max-width: min(640px, 100%); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.idpop .btn { color: var(--fg); }
+.idpop img { max-width: min(100%, 1100px); max-height: 80vh; border: 0; border-radius: 16px; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
 .lightbox .cnt { font-family: var(--f-pixel); font-size: 12px; opacity: .8; margin-left: 8px; }
 .lb-nav, .lb-close { position: absolute; border: 1.5px solid var(--ink); background: var(--win); color: var(--fg); border-radius: 50%; display: grid; place-items: center; padding: 0; }
 .lb-nav { top: 50%; width: 46px; height: 46px; margin-top: -23px; font-size: 26px; line-height: 1; }
@@ -1407,7 +1409,7 @@ function coverOf(key) {
 }
 function assetInUse(aid) {
   return Object.values(site.covers || {}).some(c => c?.img?.id === aid) || (site.stickers || []).includes(aid) ||
-    Object.values(S).some(list => list.some(x => [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, x.calImg, ...Object.values(x.bdayPics || {}), ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, ...Object.values(c.bdayPics || {}), c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].some(r => r?.id === aid)));
+    Object.values(S).some(list => list.some(x => [x.avatar, x.cover, x.idCard, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, x.calImg, ...Object.values(x.bdayPics || {}), ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, ...Object.values(c.bdayPics || {}), c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].some(r => r?.id === aid)));
 }
 async function setCover(key, val) {
   const [kind, id] = key.split(':');
@@ -1530,7 +1532,7 @@ function loadbar(pct, label = 'Loading...') {
 }
 function idFrame(x, big) {
   return `<div class="frame"><span class="nametag">${esc(x.name || '이름 없음')}</span>
-    <div class="photo">${x.avatar ? (big ? `<button style="padding:0;border:0;width:100%;height:100%" data-lightbox="${img(x.avatar)}"><img src="${img(x.avatar)}" style="${pos(x.avatar)}" alt="${esc(x.name)}"></button>` : `<img src="${imgS(x.avatar)}" style="${posC(x.avatar)}" alt="" loading="lazy">`) : `<span class="ph">${esc(initial(x.name))}</span>`}</div>
+    <div class="photo">${x.avatar ? (big ? `<button style="padding:0;border:0;width:100%;height:100%" ${x.idCard?.id ? `data-idcard="${x.id}" aria-label="ID 카드 보기"` : `data-lightbox="${img(x.avatar)}"`}><img src="${img(x.avatar)}" style="${pos(x.avatar)}" alt="${esc(x.name)}"></button>` : `<img src="${imgS(x.avatar)}" style="${posC(x.avatar)}" alt="" loading="lazy">`) : `<span class="ph">${esc(initial(x.name))}</span>`}</div>
     ${SPARK('sp1')}${SPARK('sp2', '#fff')}</div>`;
 }
 function previewLines(body, n = 4) {
@@ -1896,7 +1898,7 @@ function tlDateOf(x) {
 function tlAll() {
   const out = [];
   for (const x of S.timeline) out.push({ y: +x.year || 0, m: +x.month || 0, d: +x.day || 0, kind: (x.kind || '').trim() || '기록', title: x.title || '', note: x.note, end: x.bookend === 'end', at: x.createdAt || 0, open: `data-open="timeline:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: (x.gallery || []).filter(g => g?.id) });
-  for (const c of S.characters) { const d = tlDateOf(c); if (d) out.push({ y: d[0], m: d[1], d: d[2], kind: '새 캐릭터', auto: 1, at: c.createdAt || 0, title: c.name || '', note: c.tagline, open: `data-open="characters:${c.id}"`, who: [], av: c.avatar, ph: [] }); }
+  for (const c of S.characters) { const d = tlDateOf(c); if (d) out.push({ y: d[0], m: d[1], d: d[2], kind: '새 캐릭터', auto: 1, at: c.createdAt || 0, title: c.name || '', note: c.tagline, open: c.idCard?.id ? `data-idcard="${c.id}"` : `data-open="characters:${c.id}"`, who: [], av: c.avatar, ph: [] }); }
   for (const w of S.worlds) { const d = tlDateOf(w); if (d) out.push({ y: d[0], m: d[1], d: d[2], kind: '세계관', auto: 1, at: w.createdAt || 0, title: w.name || '', note: w.summary, open: `data-open="worlds:${w.id}"`, who: [], ph: w.cover ? [w.cover] : [] }); }
   for (const x of S.scenes) { const m = String(x.date || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) out.push({ y: +m[1], m: +m[2], d: +m[3], kind: '명장면', auto: 1, at: x.createdAt || 0, title: x.title || '', note: '', open: `data-open="scenes:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: [] }); }
   return out.filter(e => e.y);
@@ -2781,6 +2783,7 @@ const FIELDS = {
   characters: [
     { k: 'avatar', t: 'image', l: '프로필 이미지' },
     { k: 'cover', t: 'image', l: '커버 이미지 (상세 화면 맨 위)', wide: 1, noPos: 1 },
+    { k: 'idCard', t: 'image', l: 'ID 카드 (프로필 사진이나 타임라인 얼굴을 누르면 크게 떠요)', wide: 1, noPos: 1 },
     { row: [{ k: 'name', t: 'text', l: '이름', req: 1 }, { k: 'nick', t: 'text', l: '애칭', ph: '예: 윤이, 하냥' }] },
     { k: 'kind', t: 'kind', l: '종류' },
     { k: 'tagline', t: 'text', l: '한 줄 소개', ph: '예: 비 오는 날만 문을 여는 골동품점 주인' },
@@ -3200,7 +3203,7 @@ async function save() {
   }
 }
 function assetIdsOf(x) {
-  return [x.avatar, x.cover, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, x.calImg, ...Object.values(x.bdayPics || {}), ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, ...Object.values(c.bdayPics || {}), c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].filter(Boolean).map(a => a.id);
+  return [x.avatar, x.cover, x.idCard, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, x.calImg, ...Object.values(x.bdayPics || {}), ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, ...Object.values(c.bdayPics || {}), c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].filter(Boolean).map(a => a.id);
 }
 async function remove() {
   const { type, id } = sheet, x = byId(type, id);
@@ -3210,6 +3213,21 @@ async function remove() {
     S[type] = S[type].filter(i => i.id !== id);
     sheet = null; toast('삭제했어요'); render();
   } catch (e) { toast(errMsg(e)); }
+}
+
+// a character's ID card, shown big; from anywhere but that character's own page it also links to the profile
+async function openIdCard(id) {
+  const x = byId('characters', id); if (!x?.idCard?.id) { if (x) openView('characters', id); return; }
+  if (!urlCache.has(x.idCard.id)) { try { await ensureUrls([x.idCard.id]); } catch {} }
+  const here = sheet?.mode === 'view' && sheet.type === 'characters' && sheet.id === id;
+  const lb = document.createElement('div'); lb.className = 'lightbox idpop';
+  lb.innerHTML = `<div><img src="${img(x.idCard)}" alt="${esc(x.name)} ID 카드">${here ? '' : '<p><button class="btn sm" data-idgo>프로필 보기 →</button></p>'}</div><button class="lb-close" aria-label="닫기">✕</button>`;
+  lb.addEventListener('click', e => {
+    if (e.target.tagName === 'IMG') return;
+    lb.remove();
+    if (e.target.closest('[data-idgo]')) openView('characters', id);
+  });
+  document.body.appendChild(lb);
 }
 
 let lbStep = null;
@@ -3406,7 +3424,7 @@ document.addEventListener('click', async e => {
     else if (bgm && n) { const src = bgm.src, i = (bgm.i + (op === 'next' ? 1 : -1) + n) % n; bgm = null; playSong(src, i); }
     return;
   }
-  const t = e.target.closest('button, [data-open], [data-scrim], [data-adv], [data-calday]');
+  const t = e.target.closest('button, [data-open], [data-idcard], [data-scrim], [data-adv], [data-calday]');
   if (!t) return;
   if (t.dataset.igpost !== undefined) { const [w, id] = t.dataset.igpost.split(':'); openPost(w, id, t.dataset.igref); return; }
   if (t.dataset.mention) { openAccount(t.dataset.mention); return; }
@@ -3435,6 +3453,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.nav) { dock.classList.remove('open'); t.blur(); if (coverEdit?.key.startsWith('site:')) coverEdit = null; view = t.dataset.nav; query = ''; filter = { tag: null, sub: 'all' }; try { history.replaceState(null, '', '#' + view); } catch {} render(); return; }
   if (t.dataset.sub) { filter.sub = t.dataset.sub; render(); return; }
   if (t.dataset.tag !== undefined) { const v = t.dataset.tag; filter.tag = !v || filter.tag === v ? null : v; filter.showTags = false; render(); return; }
+  if (t.dataset.idcard) { openIdCard(t.dataset.idcard); return; }
   if (t.dataset.open) { const [ty, id] = t.dataset.open.split(':'); openView(ty, id); return; }
   if (t.dataset.font) {
     applyFont(t.dataset.font);
@@ -3746,6 +3765,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { $('#mpop').remove(); return; }
   }
   if (e.target.id === 'ctext' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); postOp('cpost'); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-idcard]:not(button)')) { e.preventDefault(); openIdCard(e.target.dataset.idcard); return; }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('div[data-open]')) { e.preventDefault(); const [ty, id] = e.target.dataset.open.split(':'); openView(ty, id); return; }
   if (lbStep && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { lbStep(e.key === 'ArrowLeft' ? -1 : 1); return; }
   if (igPost && !$('.postool') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/INPUT|TEXTAREA/.test(e.target.tagName)) { stepPost(e.key === 'ArrowLeft' ? -1 : 1); return; }
