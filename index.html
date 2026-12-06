@@ -1721,12 +1721,12 @@ function spineHtml(x) {
 function shelfHtml(list) {
   const groups = new Map();
   for (const x of [...list].sort((a, b) => (a.kind === '외전') - (b.kind === '외전') || (a.createdAt || 0) - (b.createdAt || 0))) {
-    const k = x.worldId && byId('worlds', x.worldId) ? x.worldId : '';
+    const k = (x.shelf || '').trim();
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(x);
   }
-  const order = [...sorted(S.worlds, 'worlds').map(w => w.id).filter(id => groups.has(id)), ...(groups.has('') ? [''] : [])];
-  return `<div class="win c-yellow bshelfwin">${winbar('BOOKSHELF · 책장')}<div class="wbody"><div class="bshelf">${order.map(k => `<div class="bgrp"><span class="tagk">${k ? esc(byId('worlds', k).name) : '그 밖의 이야기'}</span>${groups.get(k).map(spineHtml).join('')}${shelfDeco(k)}</div>`).join('')}</div></div></div>`;
+  const order = [...[...groups.keys()].filter(Boolean), ...(groups.has('') ? [''] : [])];
+  return `<div class="win c-yellow bshelfwin">${winbar('BOOKSHELF · 책장')}<div class="wbody"><div class="bshelf">${order.map(k => `<div class="bgrp">${k ? `<span class="tagk">${esc(k)}</span>` : ''}${groups.get(k).map(spineHtml).join('')}${shelfDeco(k)}</div>`).join('')}</div></div></div>`;
 }
 // a few books lying or leaning in the empty end of each shelf row, just for looks
 function shelfDeco(k) {
@@ -2986,6 +2986,7 @@ FIELDS.timeline = [
 FIELDS.books = [
   { row: [{ k: 'title', t: 'text', l: '책 제목', req: 1, ph: '예: ICARUS : 인간을 위한 도시는 없다' }, { k: 'kind', t: 'select', l: '종류', opts: [['본편', '본편'], ['외전', '외전']] }] },
   { k: 'cover', t: 'image', l: '표지 (책을 열면 보여요)' },
+  { k: 'shelf', t: 'text', l: '분류 (같은 분류끼리 책장에 모여요 · 비우면 이름 없이 꽂혀요)', ph: '예: ICARUS · 직접 입력하거나 고르기', list: () => [...new Set(S.books.map(b => (b.shelf || '').trim()).filter(Boolean))] },
   { row: [{ k: 'worldId', t: 'bookworld', l: '세계관' }, { k: 'status', t: 'select', l: '진행', opts: [['', '—'], ['연재 중', '연재 중'], ['완결', '완결'], ['쉬는 중', '쉬는 중']] }] },
   { row: [{ k: 'color', t: 'spinecolor', l: '책등 색' }, { k: 'sub', t: 'text', l: '책등 아래 작은 글씨', ph: '예: PART 2 · 비우면 MAIN / SIDE' }] },
   { k: 'characterIds', t: 'chars', l: '등장 캐릭터 (외전이면 첫 번째 캐릭터 얼굴이 책등에 붙어요)' },
@@ -3024,7 +3025,7 @@ const DEFAULTS = {
   shoots: () => ({ shots: [], tags: [] }),
   events: () => ({ month: String((calMonth?.[1] ?? new Date().getMonth()) + 1), day: String(new Date().getDate()), year: '', kind: '기념일', ref: '' }),
   advents: () => ({ year: String(new Date().getFullYear()), days: {}, opened: [] }),
-  books: () => ({ kind: '본편', worldId: '', status: '', color: '', characterIds: [], chapters: [], tags: [] }),
+  books: () => ({ kind: '본편', shelf: '', worldId: '', status: '', color: '', characterIds: [], chapters: [], tags: [] }),
   timeline: () => ({ year: String(tlYear || new Date().getFullYear()), month: String(new Date().getMonth() + 1), day: '', kind: tlKinds()[0] || '캐챗', characterIds: [], gallery: [] }),
 };
 function fieldHtml(f, d) {
