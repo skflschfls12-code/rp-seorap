@@ -1126,7 +1126,8 @@ button.pav { cursor: zoom-in; }
 .bspine b { writing-mode: vertical-rl; white-space: nowrap; font-family: var(--f-display); font-weight: var(--dw); font-size: 17px; letter-spacing: .04em; margin-top: 26px; }
 .bspine small { font-size: 10px; letter-spacing: .12em; opacity: .75; }
 .bspine .gx { position: absolute; top: -9px; right: -7px; font-size: 10px; padding: 1px 6px; border: 1.2px solid var(--ink); border-radius: 6px; background: #fff; }
-.bspine .face { width: 28px; height: 28px; border-radius: 50%; border: 1.2px solid var(--ink); overflow: hidden; background: #fff; display: grid; place-items: center; font-size: 12px; }
+.bspine .face { position: relative; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.2px solid var(--ink); overflow: hidden; background: #fff; display: grid; place-items: center; font-size: 12px; }
+.bspine .face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .bspine .face img { width: 100%; height: 100%; object-fit: cover; }
 .bkview { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }
 .bcov { aspect-ratio: 2 / 3; border: 1.5px solid var(--ink); border-radius: 4px 10px 10px 4px; overflow: hidden; position: relative; background: var(--bc); box-shadow: 4px 4px 0 var(--yellow-s); display: grid; place-items: center; }
