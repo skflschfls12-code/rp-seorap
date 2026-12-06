@@ -1089,19 +1089,21 @@ button.pav { cursor: zoom-in; }
 
 /* ---------- Bookshelf ---------- */
 .bshelfwin .wbody { padding: 22px 24px 30px; }
-.bshelf { display: flex; flex-wrap: wrap; align-items: flex-end; row-gap: 44px; }
-.bgrp { position: relative; display: flex; align-items: flex-end; gap: 7px; padding: 0 22px 0 14px; margin: 26px 0 14px; }
-.bgrp::before { content: ""; position: absolute; left: 0; right: 0; bottom: -14px; height: 14px; box-sizing: border-box; background: var(--yellow); border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); box-shadow: 0 5px 0 var(--yellow-s); }
-.bgrp.rs::before { border-left: 1.5px solid var(--ink); border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
-.bgrp.re::before { border-right: 1.5px solid var(--ink); border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
-.bdeco { position: absolute; right: 26px; bottom: 0; display: flex; align-items: flex-end; visibility: hidden; pointer-events: none; }
+.bshelf { display: flex; flex-wrap: wrap; align-items: stretch; gap: 24px 12px; padding: 12px 12px 26px; background: var(--yellow); border: 1.5px solid var(--ink); border-radius: 10px; box-shadow: 0 5px 0 var(--yellow-s); }
+/* each 분류 is one cubby of the bookcase; its name is written on the board under it */
+.bgrp { flex: 1 1 auto; position: relative; display: flex; align-items: flex-end; gap: 6px; padding: 26px 18px 0 16px; background: #F1EBF0; border: 1.5px solid var(--ink); border-radius: 4px; box-shadow: inset 0 10px 0 rgba(140, 119, 130, .07); }
+.bgrp .tagk { position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; line-height: 14px; letter-spacing: .14em; color: var(--fg); white-space: nowrap; }
+.bdeco { position: absolute; right: 16px; bottom: 0; display: flex; align-items: flex-end; gap: 8px; visibility: hidden; pointer-events: none; }
 .bgrp.deco .bdeco { visibility: visible; }
 .bstack { display: flex; flex-direction: column; align-items: center; }
 .bstack i { display: block; width: var(--w); height: 21px; margin-top: -1.5px; transform: translateX(var(--x)); border: 1.5px solid var(--ink); border-radius: 3px; background: linear-gradient(90deg, var(--c) 0 82%, #fff 82% 84%, var(--c) 84%); }
-.blean { display: block; position: relative; flex: 0 0 auto; width: 34px; height: calc(var(--lh) * 1.35px); margin-right: 12px; border: 1.5px solid var(--ink); border-radius: 5px 5px 0 0; background: var(--c); transform-origin: 0 100%; transform: rotate(11deg); box-shadow: inset -6px 0 0 rgba(255, 255, 255, .35); }
+.blean { display: block; position: relative; flex: 0 0 auto; width: 34px; height: calc(var(--lh) * 1.35px); margin-right: 14px; border: 1.5px solid var(--ink); border-radius: 5px 5px 0 0; background: var(--c); transform-origin: 100% 100%; transform: rotate(11deg); box-shadow: inset -6px 0 0 rgba(255, 255, 255, .35); }
 .blean::before, .blean::after { content: ""; position: absolute; left: 0; right: 0; border-top: 1.5px solid var(--ink); opacity: .45; }
 .blean::before { top: 26px; } .blean::after { bottom: 30px; }
-.bgrp .tagk { position: absolute; left: var(--pl, 14px); top: -24px; font-size: 11.5px; letter-spacing: .1em; color: var(--muted); white-space: nowrap; }
+.bplant { position: relative; display: block; width: 50px; height: 78px; }
+.bplant::after { content: ""; position: absolute; left: 7px; bottom: 0; width: 36px; height: 30px; box-sizing: border-box; background: var(--c); border: 1.5px solid var(--ink); border-radius: 3px 3px 9px 9px; }
+.bplant i { position: absolute; bottom: 24px; left: 18px; width: 15px; height: 30px; box-sizing: border-box; background: #CFE6D6; border: 1.5px solid var(--ink); border-radius: 50%; transform-origin: 50% 100%; }
+.bplant i:nth-child(1) { transform: rotate(-38deg); } .bplant i:nth-child(2) { height: 40px; } .bplant i:nth-child(3) { transform: rotate(38deg); }
 .bspine { flex: 0 0 auto; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 30px; width: calc(var(--w) * 1.3px); min-height: calc(var(--h) * 1.35px); padding: 14px 0 12px; border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 5px 5px 0 0; background: var(--bc); color: var(--fg); font: inherit; cursor: pointer; box-shadow: inset -6px 0 0 rgba(255, 255, 255, .35), inset 5px 0 0 rgba(0, 0, 0, .04); transition: transform .15s; }
 .bspine:hover { transform: translateY(-6px); }
 .bspine::before, .bspine::after { content: ""; position: absolute; left: 0; right: 0; border-top: 1.5px solid var(--ink); opacity: .45; }
@@ -1140,9 +1142,9 @@ button.pav { cursor: zoom-in; }
 .chs input, .chs textarea { padding: 7px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); }
 .chs.side { border-color: var(--mint-d); }
 @media (max-width: 600px) {
-  .bshelfwin .wbody { padding: 16px 12px 22px; }
-  .bshelf { row-gap: 38px; }
-  .bgrp { padding: 0 10px 0 8px; gap: 5px; --pl: 8px; } .blean { height: calc(var(--lh) * 1px); width: 26px; margin-right: 8px; } .bstack i { height: 16px; width: calc(var(--w) * .75); } .bdeco { right: 12px; }
+  .bshelfwin .wbody { padding: 14px 12px 20px; }
+  .bshelf { gap: 22px 8px; padding: 8px 8px 24px; }
+  .bgrp { padding: 20px 10px 0 8px; gap: 4px; } .blean { height: calc(var(--lh) * 1px); width: 26px; margin-right: 10px; } .bstack i { height: 16px; width: calc(var(--w) * .7); } .bdeco { right: 10px; gap: 5px; } .bplant { transform: scale(.78); transform-origin: 50% 100%; margin: 0 -5px; }
   .bspine { width: calc(var(--w) * .95px); min-height: calc(var(--h) * 1px); gap: 24px; }
   .bspine b { font-size: 13px; } .bspine small { font-size: 8.5px; letter-spacing: .06em; } .bspine::after { bottom: 38px; } .bspine .face { width: 22px; height: 22px; }
   .bkview { grid-template-columns: 1fr; } .bcov { width: 150px; }
@@ -1730,21 +1732,16 @@ function shelfHtml(list) {
 function shelfDeco(k) {
   const h = hashN('deco' + k), col = i => SPINE_COLS[(h + i * 3) % SPINE_COLS.length], w = i => 104 + (hashN(k + i) % 5) * 9;
   const stack = (n, o, cls) => `<span class="bstack ${cls}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--c:${col(i + o)};--w:${w(i + o)}px;--x:${(hashN(k + 'x' + (i + o)) % 3 - 1) * 7}px"></i>`).join('')}</span>`;
-  return `<span class="bdeco" aria-hidden="true"><i class="blean" style="--c:${col(5)};--lh:${120 + h % 40}"></i>${stack(3, 0, '')}</span>`;
+  const lean = `<i class="blean" style="--c:${col(5)};--lh:${110 + h % 40}"></i>`, plant = `<span class="bplant" style="--c:${col(2)}"><i></i><i></i><i></i></span>`;
+  const set = [[lean, stack(3, 0, '')], [stack(2, 0, ''), plant], [lean, plant]][h % 3];
+  return `<span class="bdeco" aria-hidden="true">${set.join('')}</span>`;
 }
-// make each shelf row one continuous board: the last group in a row stretches to the edge, and gets the decoration when there's room
+// a cubby gets the little decoration (leaning book / stack / plant) only when its empty right side has room for it
 function shelfFit() {
-  for (const sh of document.querySelectorAll('.bshelf')) {
-    const gs = [...sh.children];
-    gs.forEach(g => { g.style.flexGrow = ''; g.classList.remove('rs', 're', 'deco');
-      // a shelf label never sticks out past its own books: the group is at least as wide as its label
-      const t = g.querySelector(':scope > .tagk'); g.style.minWidth = t ? t.offsetWidth + parseFloat(getComputedStyle(g).paddingLeft) * 2 + 'px' : ''; });
-    const w0 = gs.map(g => g.offsetWidth), bot = g => g.offsetTop + g.offsetHeight;
-    gs.forEach((g, i) => { const p = gs[i - 1], n = gs[i + 1];
-      if (!p || bot(p) !== bot(g)) g.classList.add('rs');
-      if (!n || bot(n) !== bot(g)) { g.classList.add('re'); g.style.flexGrow = '1'; } });
-    // the leaning book + stack sit at the far right end of the row, never glued to the last book
-    gs.forEach((g, i) => { const d = g.querySelector('.bdeco'); if (g.classList.contains('re') && d && g.offsetWidth - w0[i] > d.offsetWidth + 56) g.classList.add('deco'); });
+  for (const g of document.querySelectorAll('.bshelf > .bgrp')) {
+    g.classList.remove('deco');
+    const d = g.querySelector('.bdeco'), sp = g.querySelectorAll('.bspine'), last = sp[sp.length - 1];
+    if (d && last && g.clientWidth - (last.offsetLeft + last.offsetWidth) > d.offsetWidth + 44) g.classList.add('deco');
   }
 }
 function bookView(x) {
