@@ -1091,8 +1091,9 @@ button.pav { cursor: zoom-in; }
 .bshelfwin .wbody { padding: 22px 24px 30px; }
 .bshelf { display: flex; flex-wrap: wrap; align-items: stretch; gap: 24px 12px; padding: 12px 12px 26px; background: var(--yellow); border: 1.5px solid var(--ink); border-radius: 0; box-shadow: 0 5px 0 var(--yellow-s); }
 /* each 분류 is one cubby of the bookcase; its name is written on the board under it */
-.bgrp { flex: 1 1 auto; position: relative; display: flex; align-items: flex-end; gap: 6px; padding: 26px 18px 0 16px; background: #F1EBF0; border: 1.5px solid var(--ink); border-radius: 0; box-shadow: inset 0 10px 0 rgba(140, 119, 130, .07); }
+.bgrp { flex: 1 1 auto; position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; row-gap: 40px; padding: 26px 18px 0 16px; background: #F1EBF0; border: 1.5px solid var(--ink); border-radius: 0; box-shadow: inset 0 10px 0 rgba(140, 119, 130, .07); }
 .bgrp .tagk { position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; line-height: 14px; letter-spacing: .14em; color: var(--fg); white-space: nowrap; }
+.bboard { position: absolute; left: -1.5px; right: -1.5px; height: 14px; box-sizing: border-box; background: var(--yellow); border: 1.5px solid var(--ink); pointer-events: none; }
 .bfill { position: absolute; right: 14px; bottom: 0; top: 0; display: flex; align-items: flex-end; gap: 6px; overflow: hidden; pointer-events: none; }
 .bstack { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; padding: 0 8px; }
 .bstack i { display: block; width: var(--w); height: 21px; margin-top: -1.5px; transform: translateX(var(--x)); border: 1.5px solid var(--ink); border-radius: 3px; background: linear-gradient(90deg, var(--c) 0 82%, #fff 82% 84%, var(--c) 84%); }
@@ -1158,7 +1159,7 @@ button.pav { cursor: zoom-in; }
 @media (max-width: 600px) {
   .bshelfwin .wbody { padding: 14px 12px 20px; }
   .bshelf { gap: 22px 8px; padding: 8px 8px 24px; }
-  .bgrp { padding: 20px 10px 0 8px; gap: 4px; } .blean { width: 24px; } .bstack i { height: 16px; width: calc(var(--w) * .7); } .bfill { right: 8px; gap: 4px; } .bplant { transform: scale(.78); transform-origin: 50% 100%; margin: 0 -5px; }
+  .bgrp { padding: 20px 10px 0 8px; gap: 4px; row-gap: 34px; } .blean { width: 24px; } .bstack i { height: 16px; width: calc(var(--w) * .7); } .bfill { right: 8px; gap: 4px; } .bplant { transform: scale(.78); transform-origin: 50% 100%; margin: 0 -5px; }
   .bspine { width: calc(var(--w) * .95px); min-height: calc(var(--h) * 1px); gap: 24px; }
   .bspine b { font-size: 13px; } .bspine small { font-size: 8.5px; letter-spacing: .06em; } .bspine::after { bottom: 38px; } .bspine .face { width: 22px; height: 22px; }
   .bkview { grid-template-columns: 1fr; } .bcov { width: 150px; }
@@ -1750,10 +1751,15 @@ function shelfFit() {
   const sm = innerWidth <= 600;
   for (const g of document.querySelectorAll('.bshelf > .bgrp')) {
     const f = g.querySelector('.bfill'); if (!f) continue;
-    f.innerHTML = '';
-    const sp = g.querySelectorAll('.bspine'), last = sp[sp.length - 1];
+    f.innerHTML = ''; g.querySelectorAll('.bboard').forEach(b => b.remove());
+    const sp = [...g.querySelectorAll('.bspine')], last = sp[sp.length - 1];
+    // many books wrap onto more rows inside the cubby; each row gets its own board under it
+    const bots = [...new Set(sp.map(b => b.offsetTop + b.offsetHeight))].sort((a, b) => a - b);
+    bots.slice(0, -1).forEach(y => g.insertAdjacentHTML('beforeend', `<i class="bboard" aria-hidden="true" style="top:${y}px"></i>`));
+    const rowTop = bots.length > 1 ? bots[bots.length - 2] + 14 : 0, lastRow = sp.filter(b => b.offsetTop + b.offsetHeight === bots[bots.length - 1]);
     f.style.left = (last ? last.offsetLeft + last.offsetWidth + (sm ? 4 : 6) : 12) + 'px';
-    const H = g.clientHeight - (sm ? 20 : 26), k = f.dataset.k || '·';
+    f.style.top = rowTop + 'px';
+    const H = Math.max(...lastRow.map(b => b.offsetHeight), 120), k = f.dataset.k || '·';
     const r = (i, n) => hashN(k + ':' + i) % n, col = i => SPINE_COLS[r(i + 'c', SPINE_COLS.length)];
     let since = 2;
     for (let i = 0; i < 80; i++) {
