@@ -1094,16 +1094,14 @@ button.pav { cursor: zoom-in; }
 .bgrp::before { content: ""; position: absolute; left: 0; right: 0; bottom: -14px; height: 14px; box-sizing: border-box; background: var(--yellow); border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); box-shadow: 0 5px 0 var(--yellow-s); }
 .bgrp.rs::before { border-left: 1.5px solid var(--ink); border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
 .bgrp.re::before { border-right: 1.5px solid var(--ink); border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
-.bstack { display: none; flex-direction: column; align-items: center; pointer-events: none; }
-.bstack.near { margin-left: 4px; }
-.bstack.bdeco { position: absolute; right: 30px; bottom: 0; }
-.bstack.bdeco i { height: 22px; width: calc(var(--w) * 1.25); }
-.bgrp.deco .bstack.near, .bgrp.far .bstack.bdeco { display: flex; } .bgrp.deco .blean { display: block; }
-.bstack i { display: block; width: var(--w); height: 19px; margin-top: -1.5px; transform: translateX(var(--x)); border: 1.5px solid var(--ink); border-radius: 3px; background: linear-gradient(90deg, var(--c) 0 82%, #fff 82% 84%, var(--c) 84%); }
-.blean { display: none; position: relative; flex: 0 0 auto; width: 34px; height: calc(var(--lh) * 1.35px); margin-left: 30px; border: 1.5px solid var(--ink); border-radius: 5px 5px 0 0; background: var(--c); transform-origin: 0 100%; transform: rotate(-11deg); box-shadow: inset -6px 0 0 rgba(255, 255, 255, .35); pointer-events: none; }
+.bdeco { position: absolute; right: 26px; bottom: 0; display: flex; align-items: flex-end; visibility: hidden; pointer-events: none; }
+.bgrp.deco .bdeco { visibility: visible; }
+.bstack { display: flex; flex-direction: column; align-items: center; }
+.bstack i { display: block; width: var(--w); height: 21px; margin-top: -1.5px; transform: translateX(var(--x)); border: 1.5px solid var(--ink); border-radius: 3px; background: linear-gradient(90deg, var(--c) 0 82%, #fff 82% 84%, var(--c) 84%); }
+.blean { display: block; position: relative; flex: 0 0 auto; width: 34px; height: calc(var(--lh) * 1.35px); margin-right: 12px; border: 1.5px solid var(--ink); border-radius: 5px 5px 0 0; background: var(--c); transform-origin: 0 100%; transform: rotate(11deg); box-shadow: inset -6px 0 0 rgba(255, 255, 255, .35); }
 .blean::before, .blean::after { content: ""; position: absolute; left: 0; right: 0; border-top: 1.5px solid var(--ink); opacity: .45; }
 .blean::before { top: 26px; } .blean::after { bottom: 30px; }
-.bgrp .tagk { position: absolute; left: 14px; top: -24px; font-size: 11.5px; letter-spacing: .1em; color: var(--muted); white-space: nowrap; }
+.bgrp .tagk { position: absolute; left: var(--pl, 14px); top: -24px; font-size: 11.5px; letter-spacing: .1em; color: var(--muted); white-space: nowrap; }
 .bspine { flex: 0 0 auto; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 30px; width: calc(var(--w) * 1.3px); min-height: calc(var(--h) * 1.35px); padding: 14px 0 12px; border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 5px 5px 0 0; background: var(--bc); color: var(--fg); font: inherit; cursor: pointer; box-shadow: inset -6px 0 0 rgba(255, 255, 255, .35), inset 5px 0 0 rgba(0, 0, 0, .04); transition: transform .15s; }
 .bspine:hover { transform: translateY(-6px); }
 .bspine::before, .bspine::after { content: ""; position: absolute; left: 0; right: 0; border-top: 1.5px solid var(--ink); opacity: .45; }
@@ -1144,7 +1142,7 @@ button.pav { cursor: zoom-in; }
 @media (max-width: 600px) {
   .bshelfwin .wbody { padding: 16px 12px 22px; }
   .bshelf { row-gap: 38px; }
-  .bgrp { padding: 0 10px 0 8px; gap: 5px; } .blean { height: calc(var(--lh) * 1px); width: 26px; margin-left: 22px; } .bstack i { height: 15px; width: calc(var(--w) * .75); } .bstack.bdeco i { height: 17px; width: calc(var(--w) * .9); } .bstack.bdeco { right: 12px; }
+  .bgrp { padding: 0 10px 0 8px; gap: 5px; --pl: 8px; } .blean { height: calc(var(--lh) * 1px); width: 26px; margin-right: 8px; } .bstack i { height: 16px; width: calc(var(--w) * .75); } .bdeco { right: 12px; }
   .bspine { width: calc(var(--w) * .95px); min-height: calc(var(--h) * 1px); gap: 24px; }
   .bspine b { font-size: 13px; } .bspine small { font-size: 8.5px; letter-spacing: .06em; } .bspine::after { bottom: 38px; } .bspine .face { width: 22px; height: 22px; }
   .bkview { grid-template-columns: 1fr; } .bcov { width: 150px; }
@@ -1732,18 +1730,21 @@ function shelfHtml(list) {
 function shelfDeco(k) {
   const h = hashN('deco' + k), col = i => SPINE_COLS[(h + i * 3) % SPINE_COLS.length], w = i => 104 + (hashN(k + i) % 5) * 9;
   const stack = (n, o, cls) => `<span class="bstack ${cls}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="--c:${col(i + o)};--w:${w(i + o)}px;--x:${(hashN(k + 'x' + (i + o)) % 3 - 1) * 7}px"></i>`).join('')}</span>`;
-  return `<i class="blean" aria-hidden="true" style="--c:${col(5)};--lh:${120 + h % 40}"></i>${stack(2, 7, 'near')}${stack(3 + h % 2, 0, 'bdeco')}`;
+  return `<span class="bdeco" aria-hidden="true"><i class="blean" style="--c:${col(5)};--lh:${120 + h % 40}"></i>${stack(3, 0, '')}</span>`;
 }
 // make each shelf row one continuous board: the last group in a row stretches to the edge, and gets the decoration when there's room
 function shelfFit() {
   for (const sh of document.querySelectorAll('.bshelf')) {
     const gs = [...sh.children];
-    gs.forEach(g => { g.style.flexGrow = ''; g.classList.remove('rs', 're', 'deco', 'far'); });
+    gs.forEach(g => { g.style.flexGrow = ''; g.classList.remove('rs', 're', 'deco');
+      // a shelf label never sticks out past its own books: the group is at least as wide as its label
+      const t = g.querySelector(':scope > .tagk'); g.style.minWidth = t ? t.offsetWidth + parseFloat(getComputedStyle(g).paddingLeft) * 2 + 'px' : ''; });
     const w0 = gs.map(g => g.offsetWidth), bot = g => g.offsetTop + g.offsetHeight;
     gs.forEach((g, i) => { const p = gs[i - 1], n = gs[i + 1];
       if (!p || bot(p) !== bot(g)) g.classList.add('rs');
       if (!n || bot(n) !== bot(g)) { g.classList.add('re'); g.style.flexGrow = '1'; } });
-    gs.forEach((g, i) => { const room = g.offsetWidth - w0[i]; if (g.classList.contains('re') && room > 170) g.classList.add('deco', ...(room > 520 ? ['far'] : [])); });
+    // the leaning book + stack sit at the far right end of the row, never glued to the last book
+    gs.forEach((g, i) => { const d = g.querySelector('.bdeco'); if (g.classList.contains('re') && d && g.offsetWidth - w0[i] > d.offsetWidth + 56) g.classList.add('deco'); });
   }
 }
 function bookView(x) {
