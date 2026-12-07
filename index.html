@@ -2070,18 +2070,19 @@ function tlDateOf(x) {
   if (!x.createdAt) return null;
   const d = new Date(x.createdAt); return [d.getFullYear(), d.getMonth() + 1, d.getDate()];
 }
-// the line shown in the timeline for a saved scene: the one I picked, else the first spoken line (never narration)
+// the line shown in the timeline for a saved scene: the one I picked, else the first spoken line (never narration).
+// a saved line is the bot's, so it's credited to the scene's 상대 봇, never to my own character
 function sceneQuote(x) {
-  const who = (x.characterIds || []).map(id => byId('characters', id)).find(Boolean);
+  const bot = String(x.bot || '').trim();
   const pick = String(x.quote || '').trim();
-  if (pick) return { name: who?.name || '', text: pick.replace(/^["“「『]|["”」』]$/g, ''), c: who };
+  if (pick) return { name: bot, text: pick.replace(/^["“「『]|["”」』]$/g, '') };
   const body = String(x.body || '');
   for (const l of body.split('\n')) {
     const m = l.trim().match(SPEAKER);
     if (m && m[2].trim() && !/^https?$/i.test(m[1])) { const c = S.characters.find(c => c.name && c.name.trim() === m[1].trim()); return { name: m[1].trim(), text: m[2].replace(/\*/g, '').trim(), c }; }
   }
   const q = body.match(/["“「『]([^"”」』\n]{2,})["”」』]/);
-  return q ? { name: who?.name || '', text: q[1].trim(), c: who } : null;
+  return q ? { name: bot, text: q[1].trim() } : null;
 }
 const tlQuote = q => q ? `<div class="tlq">${q.name ? `<span class="av">${q.c ? avHtml(q.c.avatar, q.c.name) : esc(initial(q.name))}</span>` : ''}<div>${q.name ? `<b>${esc(q.name)}</b>` : ''}<p>${esc(q.text)}</p></div></div>` : '';
 function tlAll() {
