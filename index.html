@@ -2070,18 +2070,20 @@ function tlDateOf(x) {
   if (!x.createdAt) return null;
   const d = new Date(x.createdAt); return [d.getFullYear(), d.getMonth() + 1, d.getDate()];
 }
-// the first spoken line of a saved scene, shown in the timeline as a little chat bubble
+// the line shown in the timeline for a saved scene: the one I picked, else the first spoken line (never narration)
 function sceneQuote(x) {
-  let nar = '';
-  for (const l of String(x.body || '').split('\n')) {
-    const t = l.trim(); if (!t) continue;
-    const m = t.match(SPEAKER);
+  const who = (x.characterIds || []).map(id => byId('characters', id)).find(Boolean);
+  const pick = String(x.quote || '').trim();
+  if (pick) return { name: who?.name || '', text: pick.replace(/^["“「『]|["”」』]$/g, ''), c: who };
+  const body = String(x.body || '');
+  for (const l of body.split('\n')) {
+    const m = l.trim().match(SPEAKER);
     if (m && m[2].trim() && !/^https?$/i.test(m[1])) { const c = S.characters.find(c => c.name && c.name.trim() === m[1].trim()); return { name: m[1].trim(), text: m[2].replace(/\*/g, '').trim(), c }; }
-    if (!nar) nar = t.replace(/^\*|\*$|^\(|\)$/g, '').trim();
   }
-  return nar ? { name: '', text: nar } : null;
+  const q = body.match(/["“「『]([^"”」』\n]{2,})["”」』]/);
+  return q ? { name: who?.name || '', text: q[1].trim(), c: who } : null;
 }
-const tlQuote = q => q ? `<div class="tlq${q.name ? '' : ' nar'}">${q.name ? `<span class="av">${q.c ? avHtml(q.c.avatar, q.c.name) : esc(initial(q.name))}</span>` : ''}<div>${q.name ? `<b>${esc(q.name)}</b>` : ''}<p>${esc(q.text)}</p></div></div>` : '';
+const tlQuote = q => q ? `<div class="tlq">${q.name ? `<span class="av">${q.c ? avHtml(q.c.avatar, q.c.name) : esc(initial(q.name))}</span>` : ''}<div>${q.name ? `<b>${esc(q.name)}</b>` : ''}<p>${esc(q.text)}</p></div></div>` : '';
 function tlAll() {
   const out = [];
   for (const x of S.timeline) out.push({ y: +x.year || 0, m: +x.month || 0, d: +x.day || 0, kind: (x.kind || '').trim() || '기록', title: x.title || '', note: x.note, end: x.bookend === 'end', at: x.createdAt || 0, open: `data-open="timeline:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: (x.gallery || []).filter(g => g?.id) });
@@ -2998,6 +3000,7 @@ const FIELDS = {
     { k: 'date', t: 'date', l: '날짜' },
     { k: 'characterIds', t: 'chars', l: '등장 캐릭터' },
     { k: 'body', t: 'area', l: '채팅 내용', cls: 'tall', hint: '“이름: 대사” 줄은 대화로, *별표로 감싼 줄*은 지문으로 표시돼요.' },
+    { k: 'quote', t: 'area', l: '타임라인에 띄울 대사', hint: '좋았던 대사를 채팅 내용에서 복사해 붙여넣으세요. 비워두면 채팅 속 첫 대사(“ ” 안의 말)가 나와요.' },
     { k: 'note', t: 'area', l: '왜 좋았는지 메모' },
     { k: 'tags', t: 'tags', l: '태그' },
   ],
