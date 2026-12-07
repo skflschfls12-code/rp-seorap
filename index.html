@@ -208,6 +208,16 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .loadbar .fill { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--cd) 0 6px, transparent 6px 8px); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
+.sq { position: relative; margin-top: 14px; padding: 14px 16px 12px 40px; background: var(--mint); border: 1.3px solid var(--ink); border-radius: 12px; text-align: left; }
+.sq .mk { position: absolute; top: 10px; left: 13px; font-family: Georgia, 'Times New Roman', serif; font-size: 34px; line-height: 1; color: var(--pink-d); }
+.sq p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--fg); white-space: normal; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.sq .by { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.sq .by::before { content: "—"; }
+.sq .av, .sqwho .av { position: relative; flex: none; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; border: 1.2px solid var(--ink); background: #fff; display: grid; place-items: center; font-size: 10.5px; color: var(--fg); }
+.sq .av img, .sqwho .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sx { margin: 12px 0 0; text-align: left; font-size: 13.5px; line-height: 1.7; color: var(--muted); white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sqwho { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sqwho > span { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; border: 1px solid var(--line, #E6D3DA); border-radius: 999px; font-size: 12px; color: var(--fg); background: #fff; }
 .bubbles { display: flex; flex-direction: column; gap: 6px; background: var(--bg); border: 1.3px solid var(--ink); border-radius: 10px; padding: 10px; max-height: 150px; overflow: hidden; }
 .bub { max-width: 85%; border: 1.3px solid var(--ink); border-radius: 14px 14px 14px 4px; padding: 3px 10px; font-size: 13.5px; background: var(--win); overflow-wrap: anywhere; }
 .bub.r { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--mint); }
@@ -1498,7 +1508,7 @@ function coverOf(key) {
 }
 function assetInUse(aid) {
   return Object.values(site.covers || {}).some(c => c?.img?.id === aid) || (site.stickers || []).includes(aid) ||
-    Object.values(S).some(list => list.some(x => [x.avatar, x.cover, x.idCard, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, x.calImg, ...Object.values(x.bdayPics || {}), ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, ...Object.values(c.bdayPics || {}), c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].some(r => r?.id === aid)));
+    Object.values(S).some(list => list.some(x => [x.avatar, x.cover, x.idCard, x.botImg, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, x.calImg, ...Object.values(x.bdayPics || {}), ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, ...Object.values(c.bdayPics || {}), c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].some(r => r?.id === aid)));
 }
 async function setCover(key, val) {
   const [kind, id] = key.split(':');
@@ -1626,6 +1636,13 @@ function idFrame(x, big) {
     <div class="photo">${x.avatar ? (big ? `<button style="padding:0;border:0;width:100%;height:100%" ${x.idCard?.id ? `data-idcard="${x.id}" aria-label="ID 카드 보기"` : `data-lightbox="${img(x.avatar)}"`}><img src="${img(x.avatar)}" style="${pos(x.avatar)}" alt="${esc(x.name)}"></button>` : `<img src="${imgS(x.avatar)}" style="${posC(x.avatar)}" alt="" loading="lazy">`) : `<span class="ph">${esc(initial(x.name))}</span>`}</div>
     ${SPARK('sp1')}${SPARK('sp2', '#fff')}</div>`;
 }
+// a saved scene's card shows the line I liked, big, with who said it; no line → a short plain excerpt
+function sceneCardBody(x) {
+  const q = sceneQuote(x), who = sceneWho(x);
+  const top = q ? `<div class="sq"><span class="mk" aria-hidden="true">“</span><p>${esc(q.text)}</p>${q.name ? `<div class="by"><span class="av">${q.c?.avatar ? avHtml(q.c.avatar, q.name) : esc(initial(q.name))}</span>${esc(q.name)}</div>` : ''}</div>`
+    : `<p class="sx">${esc(String(x.body || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 160))}</p>`;
+  return top + (who.length ? `<div class="sqwho">${who.map(c => `<span><span class="av">${c.avatar ? avHtml(c.avatar, c.name) : esc(initial(c.name))}</span>${esc(c.name)}</span>`).join('')}</div>` : '');
+}
 function previewLines(body, n = 4) {
   const names = [];
   return String(body || '').split('\n').filter(l => l.trim()).slice(0, n).map(l => {
@@ -1658,7 +1675,7 @@ function cardFor(type, x) {
     const meta = [x.platform, x.bot, x.date].filter(Boolean).map(esc).join(' · ');
     return `<button class="win card c-mint" ${open}>${winbar(T.file)}<div class="wbody">
       <h3>${star}${esc(x.title || '제목 없는 장면')}</h3>${meta ? `<div class="meta">${meta}</div>` : ''}
-      <div class="bubbles">${previewLines(x.body)}</div>
+      ${sceneCardBody(x)}
       ${x.note ? `<div class="sticky">${esc(x.note.length > 70 ? x.note.slice(0, 70) + '…' : x.note)}</div>` : ''}
       <div class="row"><div class="tags">${tagsHtml(x.tags)}</div>${exPill(x)}</div></div></button>`;
   }
@@ -2073,16 +2090,17 @@ function tlDateOf(x) {
 // the line shown in the timeline for a saved scene: the one I picked, else the first spoken line (never narration).
 // a saved line is the bot's, so it's credited to the scene's 상대 봇, never to my own character
 function sceneQuote(x) {
-  const bot = String(x.bot || '').trim();
+  const bot = String(x.bot || '').trim(), by = x.quoteBy && whoRef(x.quoteBy);
+  const sp = by ? { name: by.name, c: by } : { name: bot, c: x.botImg?.id ? { avatar: x.botImg, name: bot } : null };
   const pick = String(x.quote || '').trim();
-  if (pick) return { name: bot, text: pick.replace(/^["“「『]|["”」』]$/g, '') };
+  if (pick) return { ...sp, text: pick.replace(/^["“「『]|["”」』]$/g, '') };
   const body = String(x.body || '');
   for (const l of body.split('\n')) {
     const m = l.trim().match(SPEAKER);
     if (m && m[2].trim() && !/^https?$/i.test(m[1])) { const c = S.characters.find(c => c.name && c.name.trim() === m[1].trim()); return { name: m[1].trim(), text: m[2].replace(/\*/g, '').trim(), c }; }
   }
   const q = body.match(/["“「『]([^"”」』\n]{2,})["”」』]/);
-  return q ? { name: bot, text: q[1].trim() } : null;
+  return q ? { ...sp, text: q[1].trim() } : null;
 }
 const tlQuote = q => q ? `<div class="tlq">${q.name ? `<span class="av">${q.c ? avHtml(q.c.avatar, q.c.name) : esc(initial(q.name))}</span>` : ''}<div>${q.name ? `<b>${esc(q.name)}</b>` : ''}<p>${esc(q.text)}</p></div></div>` : '';
 function tlAll() {
@@ -2090,7 +2108,7 @@ function tlAll() {
   for (const x of S.timeline) out.push({ y: +x.year || 0, m: +x.month || 0, d: +x.day || 0, kind: (x.kind || '').trim() || '기록', title: x.title || '', note: x.note, end: x.bookend === 'end', at: x.createdAt || 0, open: `data-open="timeline:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: (x.gallery || []).filter(g => g?.id) });
   for (const c of S.characters) { const d = tlDateOf(c); if (d) out.push({ y: d[0], m: d[1], d: d[2], kind: '새 캐릭터', auto: 1, at: c.createdAt || 0, title: c.name || '', note: c.tagline, open: c.idCard?.id ? `data-idcard="${c.id}"` : `data-open="characters:${c.id}"`, who: [], av: c.avatar, ph: [] }); }
   for (const w of S.worlds) { const d = tlDateOf(w); if (d) out.push({ y: d[0], m: d[1], d: d[2], kind: '세계관', auto: 1, at: w.createdAt || 0, title: w.name || '', note: w.summary, open: `data-open="worlds:${w.id}"`, who: [], ph: w.cover ? [w.cover] : [] }); }
-  for (const x of S.scenes) { const m = String(x.date || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) out.push({ y: +m[1], m: +m[2], d: +m[3], kind: '명장면', auto: 1, at: x.createdAt || 0, title: x.title || '', note: '', open: `data-open="scenes:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: [], quote: sceneQuote(x) }); }
+  for (const x of S.scenes) { const m = String(x.date || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) out.push({ y: +m[1], m: +m[2], d: +m[3], kind: '명장면', auto: 1, at: x.createdAt || 0, title: x.title || '', note: '', open: `data-open="scenes:${x.id}"`, who: sceneWho(x), ph: [], quote: sceneQuote(x) }); }
   return out.filter(e => e.y);
 }
 // same day: the order I set (site.tlOrder["y-m-d"] = [keys]), else the one made first
@@ -2378,7 +2396,7 @@ function relationsOfWorld(x, residents) {
   return subWin('RELATIONS · 이 세계의 관계', 'blue', `${here.length ? `<div class="relgroup">${relPairsHtml(here)}</div>` : ''}${common.length ? `<div class="relgroup"><h5><span class="lbl-box">ALL WORLDS · 공통</span></h5>${relPairsHtml(common)}</div>` : ''}`);
 }
 function charChip(c) {
-  return `<button class="link-chip" data-open="characters:${c.id}"><span class="av">${c.avatar ? `<img src="${imgS(c.avatar)}" style="${posT(c.avatar)}" alt="">` : esc(initial(c.name))}</span>${esc(c.name)}</button>`;
+  return `<button class="link-chip" ${c.cast ? `data-castgo="${c.wid}:${c.npc ? '' : c.cid}"` : `data-open="characters:${c.id}"`}><span class="av">${c.avatar ? `<img src="${imgS(c.avatar)}" style="${posT(c.avatar)}" alt="">` : esc(initial(c.name))}</span>${esc(c.name)}</button>`;
 }
 function subWin(title, color, body) {
   return `<div class="win sub-win c-${color}">${winbar(title)}<div class="wbody">${body}</div></div>`;
@@ -2464,6 +2482,10 @@ function syncSongUi() {
 // sheet.albumWorld: '*' every album, '' the character's own album, or a world id.
 const postImgs = g => [g, ...(g.more || [])];
 const castOf = (w, cid) => (w.cast || []).find(c => c.id === cid);
+// a scene can link my characters and also a world's 등장인물, stored as 'cast:<worldId>:<castId>'
+const castRef = id => { if (!String(id).startsWith('cast:')) return null; const [, wid, cid] = String(id).split(':'), w = byId('worlds', wid), m = w && castOf(w, cid); return m ? { id, name: m.name || '', avatar: m.avatar, wid, cid, cast: 1, npc: isNpc(m) } : null; };
+const whoRef = id => byId('characters', id) || castRef(id);
+const sceneWho = x => (x.characterIds || []).map(whoRef).filter(Boolean);
 const isNpc = m => m?.role === 'npc';
 // on a world's 캐릭터 앨범 page, albumChar is a character id or "cast:<id>" for one of the world's own cast
 const castPick = () => sheet?.type === 'worlds' && !sheet.castView && sheet.albumChar?.startsWith('cast:') ? sheet.albumChar.slice(5) : null;
@@ -2922,7 +2944,7 @@ function viewBody(type, x) {
       ${songsWin('characters:' + x.id)}</div>`;
   }
   if (type === 'scenes') {
-    const cs = (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean);
+    const cs = sceneWho(x);
     const meta = [x.platform && `플랫폼 · ${x.platform}`, x.bot && `봇 · ${x.bot}`, x.date].filter(Boolean).map(esc).join('　');
     return `<div><div class="row" style="justify-content:flex-start;margin-bottom:6px">${exPill(x)}</div><h2 style="font-size:30px">${x.fav ? '<span class="star">★</span>' : ''}${esc(x.title || '제목 없는 장면')}</h2>${meta ? `<p class="meta" style="margin:4px 0 0">${meta}</p>` : ''}</div>
       ${cs.length ? `<div class="links">${cs.map(charChip).join('')}</div>` : ''}
@@ -2998,10 +3020,12 @@ const FIELDS = {
   scenes: [
     { k: 'title', t: 'text', l: '장면 제목', req: 1 },
     { row: [{ k: 'platform', t: 'text', l: '플랫폼', ph: '어디서 한 채팅인지' }, { k: 'bot', t: 'text', l: '상대 봇' }] },
+    { k: 'botImg', t: 'image', l: '상대 봇 사진 (타임라인 말풍선에 나와요)' },
     { k: 'date', t: 'date', l: '날짜' },
-    { k: 'characterIds', t: 'chars', l: '등장 캐릭터' },
+    { k: 'characterIds', t: 'chars', l: '등장 캐릭터', cast: 1 },
     { k: 'body', t: 'area', l: '채팅 내용', cls: 'tall', hint: '“이름: 대사” 줄은 대화로, *별표로 감싼 줄*은 지문으로 표시돼요.' },
     { k: 'quote', t: 'area', l: '타임라인에 띄울 대사', hint: '좋았던 대사를 채팅 내용에서 복사해 붙여넣으세요. 비워두면 채팅 속 첫 대사(“ ” 안의 말)가 나와요.' },
+    { k: 'quoteBy', t: 'speaker', l: '이 대사를 한 사람' },
     { k: 'note', t: 'area', l: '왜 좋았는지 메모' },
     { k: 'tags', t: 'tags', l: '태그' },
   ],
@@ -3153,7 +3177,11 @@ function fieldHtml(f, d) {
     case 'chapters': return `<div class="fld"><span class="lbl">${f.l}</span><span class="hint">순서대로 쌓여요. 외전으로 바꾸면 목차에서 따로 모여요.</span><div class="secs">${(v || []).map((c, i) => `<div class="s chs ${c.side ? 'side' : ''}"><div class="hd"><button type="button" class="chip" data-chside="${i}" aria-pressed="${!!c.side}">${c.side ? '외전' : '본편'}</button><input type="text" id="ch_t_${i}" data-cht="${i}" value="${esc(c.title || '')}" placeholder="챕터 제목"><button type="button" class="btn sm ghost" data-chmv="${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="위로">↑</button><button type="button" class="btn sm ghost" data-chmv="${i}:1" ${i === v.length - 1 ? 'disabled' : ''} aria-label="아래로">↓</button><button type="button" class="btn sm ghost" data-unch="${i}">삭제</button></div>
       <input type="text" data-chs="${i}" value="${esc(c.summary || '')}" placeholder="한 줄 요약 (목차에 작게 보여요)"><textarea class="tall" data-chb="${i}" placeholder="본문">${esc(c.body || '')}</textarea></div>`).join('')}</div>
       <div class="row" style="justify-content:flex-start;gap:6px"><button type="button" class="btn sm" data-chadd="0">＋ 챕터 추가</button><button type="button" class="btn sm ghost" data-chadd="1">＋ 외전 추가</button></div></div>`;
-    case 'chars': return `<div class="fld"><span class="lbl">${f.l}</span>${S.characters.length ? `<div class="picks">${sorted(S.characters, 'characters').map(c => `<button type="button" class="chip" data-pick="${c.id}" aria-pressed="${(v || []).includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>` : `<span class="hint">캐릭터 서랍에 캐릭터를 먼저 추가하면 연결할 수 있어요.</span>`}</div>`;
+    case 'speaker': { const ws = sceneWho(d), bot = String(d.bot || '').trim();
+      return `<div class="fld"><span class="lbl">${f.l}</span><div class="picks"><button type="button" class="chip" data-spk="" aria-pressed="${!v || !ws.some(w => w.id === v)}">${esc(bot ? '상대 봇 · ' + bot : '상대 봇')}</button>${ws.map(w => `<button type="button" class="chip" data-spk="${esc(w.id)}" aria-pressed="${v === w.id}">${esc(w.name)}</button>`).join('')}</div><span class="hint">상대 봇 말고 다른 사람이 한 대사면 골라주세요. 위 ‘등장 캐릭터’에서 고른 사람들이 여기 나와요.</span></div>`; }
+    case 'chars': if (f.cast) { const ws = sorted(S.worlds, 'worlds').filter(w => (w.cast || []).length);
+      return `<div class="fld"><span class="lbl">${f.l}</span>${S.characters.length ? `<div class="picks">${sorted(S.characters, 'characters').map(c => `<button type="button" class="chip" data-pick="${c.id}" aria-pressed="${(v || []).includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>` : ''}${ws.map(w => `<span class="hint" style="display:block;margin:8px 0 4px">${esc(w.name)} 등장인물</span><div class="picks">${w.cast.map(m => { const id = `cast:${w.id}:${m.id}`; return `<button type="button" class="chip" data-pick="${esc(id)}" aria-pressed="${(v || []).includes(id)}">${esc(m.name || '이름 없음')}</button>`; }).join('')}</div>`).join('')}${!S.characters.length && !ws.length ? `<span class="hint">캐릭터 서랍이나 세계관 등장인물을 먼저 추가하면 연결할 수 있어요.</span>` : ''}</div>`; }
+      return `<div class="fld"><span class="lbl">${f.l}</span>${S.characters.length ? `<div class="picks">${sorted(S.characters, 'characters').map(c => `<button type="button" class="chip" data-pick="${c.id}" aria-pressed="${(v || []).includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>` : `<span class="hint">캐릭터 서랍에 캐릭터를 먼저 추가하면 연결할 수 있어요.</span>`}</div>`;
     case 'image': return `<div class="fld"><span class="lbl">${f.l}</span><div class="imgfld"><div class="prev ${f.wide ? 'wide' : ''}">${v ? `<img src="${imgS(v)}" style="${pos(v)}" alt="">` : '없음'}</div>
         ${assets ? `<label class="btn sm filebtn">${v ? '바꾸기' : '이미지 올리기'}<input type="file" accept="image/*" id="${id}" data-img="${f.k}"></label>${v && !f.noPos ? `<button type="button" class="btn sm" data-imgpos="${f.k}" data-tabs="${f.k === 'bdayImg' || f.k === 'calImg' ? 'bday' : f.k === 'cover' ? (sheet.type === 'prompts' ? 'pcover' : sheet.type === 'shoots' ? 'mag' : sheet.type === 'books' ? 'book' : 'wcover') : sheet.castEdit ? 'cast' : 'avatar'}">위치 조정</button>` : ''}${v ? `<button type="button" class="btn sm ghost" data-unimg="${f.k}">지우기</button>` : ''}` : '<span class="hint">이미지는 이 페이지의 편집 권한이 있을 때만 올릴 수 있어요.</span>'}</div></div>`;
     case 'gallery': return `<div class="fld"><span class="lbl">${f.l}</span>${f.hint ? hint : ''}<div class="gal-edit">${(v || []).map((g, i) => `<div class="it"><div class="th"><img src="${imgS(g)}" style="${posT(g)}" alt="">${g.more?.length ? `<span class="nmore">+${g.more.length}</span>` : ''}<button type="button" data-ungal="${f.k}:${i}" aria-label="이미지 빼기">✕</button><button type="button" class="posb" data-galpos="${f.k}:${i}" data-tabs="${f.k === 'gallery' ? (sheet.type === 'timeline' ? 'tl' : 'gallery') : 'album'}" aria-label="위치 조정">✥</button></div><input type="text" id="gcap_${f.k}_${i}" data-gcap="${f.k}:${i}" value="${esc(g.caption || '')}" placeholder="설명"></div>`).join('')}</div>
@@ -3414,7 +3442,7 @@ async function save() {
   }
 }
 function assetIdsOf(x) {
-  return [x.avatar, x.cover, x.idCard, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, x.calImg, ...Object.values(x.bdayPics || {}), ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, ...Object.values(c.bdayPics || {}), c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].filter(Boolean).map(a => a.id);
+  return [x.avatar, x.cover, x.idCard, x.botImg, ...(x.gallery || []), ...(x.album || []).flatMap(postImgs), ...allWorldPhotos(x), x.albumHead?.avatar, x.bdayImg, x.calImg, ...Object.values(x.bdayPics || {}), ...Object.values(x.worldImgs || {}), ...(x.songs || []).map(s => s.file), ...(x.ranks || []).map(r => r.img), ...(x.shots || []).map(g => g.img), ...Object.values(x.days || {}).map(g => g?.img), ...Object.values(x.worldHeads || {}).map(h => h?.avatar), ...(x.cast || []).flatMap(c => [c.avatar, c.bdayImg, ...Object.values(c.bdayPics || {}), c.albumHead?.avatar, ...(c.album || []).flatMap(postImgs)])].filter(Boolean).map(a => a.id);
 }
 async function remove() {
   const { type, id } = sheet, x = byId(type, id);
@@ -3668,6 +3696,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.idcard) { openIdCard(t.dataset.idcard); return; }
   if (t.dataset.chopen !== undefined && sheet) { sheet.ch = t.dataset.chopen || null; renderSheet(); $('#layer .sheet')?.scrollTo(0, 0); return; }
   if (t.dataset.open) { const [ty, id] = t.dataset.open.split(':'); openView(ty, id); return; }
+  if (t.dataset.castgo) { const [wid, cid] = t.dataset.castgo.split(':'); sheet = { mode: 'view', type: 'worlds', id: wid, page: 1, ...(cid ? { castView: cid } : {}) }; renderSheet(); $('#layer .sheet')?.scrollTo(0, 0); return; }
   if (t.dataset.font) {
     applyFont(t.dataset.font);
     if (canWrite && db) { try { await saveSite({ font: t.dataset.font }); } catch (er) { toast(errMsg(er)); } }
@@ -3790,6 +3819,7 @@ document.addEventListener('click', async e => {
       if (!allKinds(sheet.newKinds).includes(v)) sheet.newKinds.push(v);
       d.kind = v; rerenderEdit(); return;
     }
+    if (t.dataset.spk != null) { d.quoteBy = t.dataset.spk; rerenderEdit(); return; }
     if (t.dataset.pick) { const s = new Set(d.characterIds || []); s.has(t.dataset.pick) ? s.delete(t.dataset.pick) : s.add(t.dataset.pick); d.characterIds = [...s]; rerenderEdit(); return; }
     if (t.dataset.imgpos) { const k = t.dataset.imgpos; openPosTool(d[k], t.dataset.tabs, p => { d[k] = { ...d[k], ...p }; rerenderEdit(); toast('맨 위 저장을 누르면 적용돼요'); }); return; }
     if (t.dataset.galpos) { const [k, i] = t.dataset.galpos.split(':'); openPosTool(d[k][+i], t.dataset.tabs, p => { d[k][+i] = { ...d[k][+i], ...p }; rerenderEdit(); toast('맨 위 저장을 누르면 적용돼요'); }); return; }
