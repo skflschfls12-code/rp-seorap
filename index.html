@@ -208,6 +208,8 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .loadbar .fill { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--cd) 0 6px, transparent 6px 8px); }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
+.pickrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pickrow select { flex: 1 1 180px; min-width: 0; }
 .sq { position: relative; margin-top: 14px; padding: 14px 16px 12px 40px; background: var(--mint); border: 1.3px solid var(--ink); border-radius: 12px; text-align: left; }
 .sq .mk { position: absolute; top: 10px; left: 13px; font-family: Georgia, 'Times New Roman', serif; font-size: 34px; line-height: 1; color: var(--pink-d); }
 .sq p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--fg); white-space: normal; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
@@ -3179,8 +3181,13 @@ function fieldHtml(f, d) {
       <div class="row" style="justify-content:flex-start;gap:6px"><button type="button" class="btn sm" data-chadd="0">＋ 챕터 추가</button><button type="button" class="btn sm ghost" data-chadd="1">＋ 외전 추가</button></div></div>`;
     case 'speaker': { const ws = sceneWho(d), bot = String(d.bot || '').trim();
       return `<div class="fld"><span class="lbl">${f.l}</span><div class="picks"><button type="button" class="chip" data-spk="" aria-pressed="${!v || !ws.some(w => w.id === v)}">${esc(bot ? '상대 봇 · ' + bot : '상대 봇')}</button>${ws.map(w => `<button type="button" class="chip" data-spk="${esc(w.id)}" aria-pressed="${v === w.id}">${esc(w.name)}</button>`).join('')}</div><span class="hint">상대 봇 말고 다른 사람이 한 대사면 골라주세요. 위 ‘등장 캐릭터’에서 고른 사람들이 여기 나와요.</span></div>`; }
-    case 'chars': if (f.cast) { const ws = sorted(S.worlds, 'worlds').filter(w => (w.cast || []).length);
-      return `<div class="fld"><span class="lbl">${f.l}</span>${S.characters.length ? `<div class="picks">${sorted(S.characters, 'characters').map(c => `<button type="button" class="chip" data-pick="${c.id}" aria-pressed="${(v || []).includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>` : ''}${ws.map(w => `<span class="hint" style="display:block;margin:8px 0 4px">${esc(w.name)} 등장인물</span><div class="picks">${w.cast.map(m => { const id = `cast:${w.id}:${m.id}`; return `<button type="button" class="chip" data-pick="${esc(id)}" aria-pressed="${(v || []).includes(id)}">${esc(m.name || '이름 없음')}</button>`; }).join('')}</div>`).join('')}${!S.characters.length && !ws.length ? `<span class="hint">캐릭터 서랍이나 세계관 등장인물을 먼저 추가하면 연결할 수 있어요.</span>` : ''}</div>`; }
+    case 'chars': if (f.cast) {
+      // scales to any number of characters / worlds: pick where from (내 캐릭터 or one world), then who, from two dropdowns
+      const sel = (v || []).map(whoRef).filter(Boolean), ws = sorted(S.worlds, 'worlds').filter(w => (w.cast || []).length);
+      const src = sheet.pickSrc && ws.some(w => w.id === sheet.pickSrc) ? sheet.pickSrc : '';
+      const opts = (src ? (byId('worlds', src).cast || []).map(m => [`cast:${src}:${m.id}`, m.name || '이름 없음']) : sorted(S.characters, 'characters').map(c => [c.id, c.name || '이름 없음'])).filter(([id]) => !(v || []).includes(id));
+      return `<div class="fld"><span class="lbl">${f.l}</span>${sel.length ? `<div class="picks">${sel.map(c => `<button type="button" class="chip" aria-pressed="true" data-pick="${esc(c.id)}" aria-label="${esc(c.name)} 빼기">${esc(c.name)}${c.cast ? ` <small style="opacity:.6">${esc(byId('worlds', c.wid)?.name || '')}</small>` : ''} ✕</button>`).join('')}</div>` : ''}
+        <div class="pickrow"><select data-picksrc aria-label="어디서 고를지"><option value="">내 캐릭터</option>${ws.map(w => `<option value="${w.id}" ${src === w.id ? 'selected' : ''}>${esc(w.name)} 등장인물</option>`).join('')}</select><select data-pickadd aria-label="추가할 사람"><option value="">${opts.length ? '＋ 추가할 사람 고르기' : '더 고를 사람이 없어요'}</option>${opts.map(([id, n]) => `<option value="${esc(id)}">${esc(n)}</option>`).join('')}</select></div></div>`; }
       return `<div class="fld"><span class="lbl">${f.l}</span>${S.characters.length ? `<div class="picks">${sorted(S.characters, 'characters').map(c => `<button type="button" class="chip" data-pick="${c.id}" aria-pressed="${(v || []).includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>` : `<span class="hint">캐릭터 서랍에 캐릭터를 먼저 추가하면 연결할 수 있어요.</span>`}</div>`;
     case 'image': return `<div class="fld"><span class="lbl">${f.l}</span><div class="imgfld"><div class="prev ${f.wide ? 'wide' : ''}">${v ? `<img src="${imgS(v)}" style="${pos(v)}" alt="">` : '없음'}</div>
         ${assets ? `<label class="btn sm filebtn">${v ? '바꾸기' : '이미지 올리기'}<input type="file" accept="image/*" id="${id}" data-img="${f.k}"></label>${v && !f.noPos ? `<button type="button" class="btn sm" data-imgpos="${f.k}" data-tabs="${f.k === 'bdayImg' || f.k === 'calImg' ? 'bday' : f.k === 'cover' ? (sheet.type === 'prompts' ? 'pcover' : sheet.type === 'shoots' ? 'mag' : sheet.type === 'books' ? 'book' : 'wcover') : sheet.castEdit ? 'cast' : 'avatar'}">위치 조정</button>` : ''}${v ? `<button type="button" class="btn sm ghost" data-unimg="${f.k}">지우기</button>` : ''}` : '<span class="hint">이미지는 이 페이지의 편집 권한이 있을 때만 올릴 수 있어요.</span>'}</div></div>`;
@@ -3891,6 +3898,8 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', async e => {
   const el = e.target;
+  if (sheet?.mode === 'edit' && el.matches('[data-picksrc]')) { sheet.pickSrc = el.value; rerenderEdit(); return; }
+  if (sheet?.mode === 'edit' && el.matches('[data-pickadd]')) { if (el.value) { const d = sheet.draft; d.characterIds = [...new Set([...(d.characterIds || []), el.value])]; rerenderEdit(); } return; }
   if (sheet?.mode === 'edit' && el.tagName === 'SELECT' && el.dataset.k) { sheet.draft[el.dataset.k] = el.value; if (sheet.castEdit && el.dataset.k === 'role') rerenderEdit(); }
   if (sheet?.mode === 'edit' && el.tagName === 'SELECT' && el.dataset.crelk) { const [i, f] = el.dataset.crelk.split(':'); sheet.draft.rels[+i][f] = el.value; }
   if (el.id === 'shot_who') shotWho = el.value;
