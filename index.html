@@ -370,6 +370,13 @@ main { position: relative; margin-top: -40px; margin-left: var(--dock-w); min-wi
 .tli h4 { margin: 4px 0 1px; font-family: var(--f-body); font-weight: 600; font-size: 15px; color: var(--fg); }
 .tli p { margin: 0; font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tlw { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tlq { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; text-align: left; }
+.tlq .av { flex: none; position: relative; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; border: 1.2px solid var(--ink); background: #EEE4F1; display: grid; place-items: center; font-size: 12px; }
+.tlq .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tlq > div { min-width: 0; }
+.tlq b { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); margin: 0 0 3px 2px; }
+.tli .tlq p, .tlq p { margin: 0; white-space: normal; text-overflow: clip; padding: 8px 12px; background: #EEE4F1; border: 1.2px solid var(--ink); border-radius: 4px 14px 14px 14px; font-size: 13px; line-height: 1.55; color: var(--fg); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tli .tlq.nar p, .tlq.nar p { background: none; border: 0; border-left: 2px solid #9C7FB0; border-radius: 0; padding: 2px 0 2px 10px; font-style: italic; color: var(--muted); }
 .tlw > span { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--fg); border: 1px solid var(--line, #E6D3DA); border-radius: 999px; padding: 2px 10px 2px 2px; }
 .tlw .av { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; border: 1.2px solid var(--ink); display: grid; place-items: center; font-size: 11px; }
 .tlw .av img { width: 100%; height: 100%; object-fit: cover; }
@@ -2063,12 +2070,24 @@ function tlDateOf(x) {
   if (!x.createdAt) return null;
   const d = new Date(x.createdAt); return [d.getFullYear(), d.getMonth() + 1, d.getDate()];
 }
+// the first spoken line of a saved scene, shown in the timeline as a little chat bubble
+function sceneQuote(x) {
+  let nar = '';
+  for (const l of String(x.body || '').split('\n')) {
+    const t = l.trim(); if (!t) continue;
+    const m = t.match(SPEAKER);
+    if (m && m[2].trim() && !/^https?$/i.test(m[1])) { const c = S.characters.find(c => c.name && c.name.trim() === m[1].trim()); return { name: m[1].trim(), text: m[2].replace(/\*/g, '').trim(), c }; }
+    if (!nar) nar = t.replace(/^\*|\*$|^\(|\)$/g, '').trim();
+  }
+  return nar ? { name: '', text: nar } : null;
+}
+const tlQuote = q => q ? `<div class="tlq${q.name ? '' : ' nar'}">${q.name ? `<span class="av">${q.c ? avHtml(q.c.avatar, q.c.name) : esc(initial(q.name))}</span>` : ''}<div>${q.name ? `<b>${esc(q.name)}</b>` : ''}<p>${esc(q.text)}</p></div></div>` : '';
 function tlAll() {
   const out = [];
   for (const x of S.timeline) out.push({ y: +x.year || 0, m: +x.month || 0, d: +x.day || 0, kind: (x.kind || '').trim() || '기록', title: x.title || '', note: x.note, end: x.bookend === 'end', at: x.createdAt || 0, open: `data-open="timeline:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: (x.gallery || []).filter(g => g?.id) });
   for (const c of S.characters) { const d = tlDateOf(c); if (d) out.push({ y: d[0], m: d[1], d: d[2], kind: '새 캐릭터', auto: 1, at: c.createdAt || 0, title: c.name || '', note: c.tagline, open: c.idCard?.id ? `data-idcard="${c.id}"` : `data-open="characters:${c.id}"`, who: [], av: c.avatar, ph: [] }); }
   for (const w of S.worlds) { const d = tlDateOf(w); if (d) out.push({ y: d[0], m: d[1], d: d[2], kind: '세계관', auto: 1, at: w.createdAt || 0, title: w.name || '', note: w.summary, open: `data-open="worlds:${w.id}"`, who: [], ph: w.cover ? [w.cover] : [] }); }
-  for (const x of S.scenes) { const m = String(x.date || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) out.push({ y: +m[1], m: +m[2], d: +m[3], kind: '명장면', auto: 1, at: x.createdAt || 0, title: x.title || '', note: '', open: `data-open="scenes:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: [] }); }
+  for (const x of S.scenes) { const m = String(x.date || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) out.push({ y: +m[1], m: +m[2], d: +m[3], kind: '명장면', auto: 1, at: x.createdAt || 0, title: x.title || '', note: '', open: `data-open="scenes:${x.id}"`, who: (x.characterIds || []).map(id => byId('characters', id)).filter(Boolean), ph: [], quote: sceneQuote(x) }); }
   return out.filter(e => e.y);
 }
 // same day: the order I set (site.tlOrder["y-m-d"] = [keys]), else the one made first
@@ -2208,12 +2227,13 @@ function timelineHtml() {
     const mv = canWrite && !e.grp && dayN[tlDk(e)] > 1 ? `<span class="tlmv"><button data-tlmv="${tlDk(e)}|${esc(tlKey(e))}|-1" aria-label="위로">↑</button><button data-tlmv="${tlDk(e)}|${esc(tlKey(e))}|1" aria-label="아래로">↓</button></span>` : '';
     return `<div class="tli" ${e.grp ? '' : e.open + ' tabindex="0"'} style="--c:${cd}">${mv}<div class="tlx"><div class="tlt"><span class="tld">${e.m ? (e.d ? e.m + '.' + String(e.d).padStart(2, '0') : e.m + '월') : ''}</span><span class="tlk" style="background:${cb}"><i style="background:${cd}"></i>${esc(e.kind)}</span></div>
       ${e.grp ? `<div class="tlfaces">${e.grp.map(face).join('')}</div>` : `<h4>${e.av ? `<span class="tlav">${avHtml(e.av, e.title)}</span>` : ''}${esc(e.title)}</h4>`}
+      ${tlQuote(e.quote)}
       ${e.who.length ? `<div class="tlw">${e.who.map(c => `<span><span class="av">${avHtml(c.avatar, c.name)}</span>${esc(c.name)}</span>`).join('')}</div>` : ''}</div>
       ${ph.length ? `<div class="tlp">${ph.map((g, i) => i === 3 && e.ph.length > 4 ? `<button data-open="${e.open.slice(11, -1)}" class="more">+${e.ph.length - 3}</button>` : `<button data-group="tlg-${esc(tlKey(e))}" data-lightbox="${img(g)}" data-cap="${esc(g.caption || '')}" aria-label="크게 보기"><img src="${i ? imgS(g) : img(g)}" ${ph.length === 1 ? `style="${posC(g) || 'object-position:50% 30%'}"` : ''} alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>`; };
   const bk = (e, end) => { const [cb, cd] = tlColor(e.kind), ph = e.ph.slice(0, 4), cap = ph.find(g => g.caption)?.caption;
     const when = e.m ? (e.d ? e.m + '.' + String(e.d).padStart(2, '0') : e.m + '월') : '';
     const pill = `<div class="tlpill" ${e.grp ? '' : e.open + ' tabindex="0"'}><span class="tlt">${when ? `<span class="tld">${when}</span>` : ''}<span class="tlk" style="background:${cb}"><i style="background:${cd}"></i>${esc(e.kind)}</span></span><b>${e.grp ? e.grp.map(c => esc(c.title)).join(' · ') : esc(e.title)}</b></div>`;
-    const body = (e.grp ? `<div class="tlfaces">${e.grp.map(face).join('')}</div>` : '')
+    const body = (e.grp ? `<div class="tlfaces">${e.grp.map(face).join('')}</div>` : '') + tlQuote(e.quote)
       + (e.who.length ? `<div class="tlw">${e.who.map(c => `<span><span class="av">${avHtml(c.avatar, c.name)}</span>${esc(c.name)}</span>`).join('')}</div>` : '')
       + (ph.length ? `<div class="tlban${ph.length > 1 ? ' many' : ''}">${ph.map(g => `<button data-group="tlg-${esc(tlKey(e))}" data-lightbox="${img(g)}" data-cap="${esc(g.caption || '')}" aria-label="크게 보기"><img src="${img(g)}" alt="" loading="lazy"></button>`).join('')}</div>` : '')
       + (cap ? `<p class="tlcap">${esc(cap)}</p>` : '');
