@@ -1475,6 +1475,7 @@ const kindLabel = kindOf;
 // older records stored one worldId; newer ones store a worldIds list
 const worldIdsOf = x => x.worldIds || (x.worldId ? [x.worldId] : []);
 const worldsOf = x => worldIdsOf(x).map(id => byId('worlds', id)).filter(Boolean);
+const kindHidden = k => (site.kindHidden || []).includes(k);
 const allKinds = (extra = []) => [...new Set([...(site.kinds || DEFAULT_KINDS), ...S.characters.map(kindOf), ...extra])];
 
 function toast(msg) {
@@ -1619,7 +1620,7 @@ function renderFilters() {
 function applyFilter(list) {
   return list.filter(x => {
     if (filter.tag && !(x.tags || []).includes(filter.tag)) return false;
-    if (filter.sub === 'all') return true;
+    if (filter.sub === 'all') return !(view === 'characters' && kindHidden(kindOf(x)));
     if (filter.sub === 'fav') return x.fav;
     if (view === 'characters') return kindOf(x) === filter.sub.slice(2);
     if (view === 'prompts') return x.category === filter.sub;
@@ -3343,10 +3344,11 @@ function kindsBody() {
       <input type="text" id="kind_${i}" value="${esc(k)}" aria-label="종류 이름" style="padding:7px 10px;border-radius:8px;border:1.5px solid var(--ink)">
       <span class="lbl-box" style="align-self:center">${n}명</span>
       <button class="btn sm" data-kmove="${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="위로">↑</button><button class="btn sm" data-kmove="${i}:1" ${i === ks.length - 1 ? 'disabled' : ''} aria-label="아래로">↓</button>
+      <button class="btn sm${kindHidden(k) ? " primary" : ""}" data-khide="${i}" aria-pressed="${kindHidden(k)}" title="켜 두면 ‘전체’ 탭에서는 안 보이고, 이 종류 탭에서만 보여요">${kindHidden(k) ? '전체에서 숨김 ✓' : '전체에서 숨기기'}</button>
       <button class="btn sm mint" data-krename="${i}">이름 저장</button>
       <button class="btn sm danger" data-kdel="${i}" ${n ? 'disabled title="이 종류의 캐릭터가 있어서 지울 수 없어요"' : ''}>삭제</button></div></div>`; }).join('')}</div>
     <div style="display:flex;gap:6px;max-width:460px"><input type="text" id="kind_new" placeholder="새 종류 이름" style="flex:1;padding:7px 10px;border-radius:8px;border:1.5px solid var(--ink)"><button class="btn sm primary" data-kadd="1">＋ 종류 추가</button></div>
-    <p class="hint" style="margin:0;color:var(--muted);font-size:13px">캐릭터가 남아 있는 종류는 지울 수 없어요. 먼저 그 캐릭터들의 종류를 바꿔 주세요.</p>`;
+    <p class="hint" style="margin:0;color:var(--muted);font-size:13px">‘전체에서 숨기기’를 켠 종류는 전체 탭에 안 나오고, 그 종류 탭을 눌렀을 때만 보여요. 검색하면 찾을 수 있어요.<br>캐릭터가 남아 있는 종류는 지울 수 없어요. 먼저 그 캐릭터들의 종류를 바꿔 주세요.</p>`;
 }
 async function kindsOp(fn) {
   const saving = fn();
@@ -3740,6 +3742,7 @@ document.addEventListener('click', async e => {
     const ks = allKinds(), base = site.kinds || DEFAULT_KINDS;
     const order = () => [...new Set([...base, ...ks])];
     if (t.dataset.kmove) { const [i, dlt] = t.dataset.kmove.split(':').map(Number); const o = order(); [o[i], o[i + dlt]] = [o[i + dlt], o[i]]; return kindsOp(() => saveSite({ kinds: o })); }
+    if (t.dataset.khide) { const k = ks[+t.dataset.khide], h = new Set(site.kindHidden || []); h.has(k) ? h.delete(k) : h.add(k); return kindsOp(() => saveSite({ kindHidden: [...h] })); }
     if (t.dataset.kdel) { const k = ks[+t.dataset.kdel]; return kindsOp(() => saveSite({ kinds: order().filter(x => x !== k) })); }
     if (t.dataset.kadd) {
       const v = $('#kind_new').value.trim();
@@ -3753,7 +3756,7 @@ document.addEventListener('click', async e => {
       if (ks.includes(v)) { toast('이미 있는 종류 이름이에요'); return; }
       return kindsOp(async () => {
         for (const c of S.characters.filter(c => kindOf(c) === old)) { await db.collection('characters').doc(c.id).update({ kind: v }); c.kind = v; }
-        await saveSite({ kinds: order().map(x => x === old ? v : x) });
+        await saveSite({ kinds: order().map(x => x === old ? v : x), ...((site.kindHidden || []).includes(old) ? { kindHidden: site.kindHidden.map(x => x === old ? v : x) } : {}) });
         if (filter.sub === 'k:' + old) filter.sub = 'k:' + v;
         toast('이름을 바꿨어요');
       });
